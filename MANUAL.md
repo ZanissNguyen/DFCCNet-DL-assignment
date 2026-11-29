@@ -320,9 +320,12 @@ python density_show.py --npy chicken/annocation/1.npy
      trong [`notebooks/kaggle.ipynb`](notebooks/kaggle.ipynb), đã smoke-test).
 3. **`--data_path` không có `os.path.join`** → thiếu dấu `/` cuối sẽ ra
    `...chickenchicken_annocation.json`. (Vẫn đúng với `common.data_path`.)
-4. **`ExtraLoss` chỉ dùng box đầu tiên** (`for ...: ... break`) và repo hiện có
-   `boxs: []` rỗng cho phần lớn ảnh → về thực chất loss thêm vào ≈ 0
-   (`train.extra_loss_weight` không ảnh hưởng nhiều).
+4. **`ExtraLoss` chỉ dùng box đầu tiên** (`for ...: ... break`).
+   *Đã dựng lại `boxs`:* [`notebooks/annocation.ipynb`](notebooks/annocation.ipynb)
+   điền 67,669 box cho đủ 416 ảnh train (từ `notebooks/dataset/xml/`); 184 ảnh
+   val/test để `boxs: []` là **đúng** (không có annotation bbox, eval không dùng box).
+   Trước khi chạy notebook, file gốc có `boxs: []` **600/600 ảnh** → `ExtraLoss = 0`
+   với mọi ảnh (bản gốc được backup tại `chicken/chicken_annocation.orig.json`).
 5. **Không có CPU fallback** — `.cuda()` cứng ở mọi nơi; trên máy không có GPU
    chỉ chạy được Kaggle (xem §8).
 6. **Không có `--resume`** — mỗi lần train bắt đầu từ ImageNet pretrained.

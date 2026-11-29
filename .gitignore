@@ -1,7 +1,9 @@
 *.npy
 *.pth
 chicken/
+dataset/
 result/
 .venv/
+docs/
 *.zip
 *.pyc
