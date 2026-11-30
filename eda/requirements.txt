@@ -1,0 +1,10 @@
+# CPU-only dependencies for the isolated EDA notebook; no torch/CUDA required.
+numpy>=1.21
+pandas>=1.3
+Pillow>=9
+matplotlib>=3.5
+PyYAML>=5.4
+nbformat>=5.1
+nbclient>=0.7
+ipykernel>=6
+jupyterlab>=3
