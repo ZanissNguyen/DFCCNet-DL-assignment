@@ -15,6 +15,7 @@ import torch.nn.functional as F
 from torch.optim import lr_scheduler
 
 from config import load_config, save_config
+from regressor_factory import build_regressor
 
 # Mọi tham số đọc từ YAML -> chỉ còn 1 đối số dòng lệnh:  --config configs/xxx.yaml
 cfg = load_config("train")
@@ -47,7 +48,7 @@ if cfg.init_backbone_ckpt:
     resnet50_conv = load_checkpoint(cfg.init_backbone_ckpt)
     print("[init] backbone pretrained <- {}".format(cfg.init_backbone_ckpt))
 
-regressor = DensityRegressor(10, pool='mean')
+regressor = build_regressor(cfg)
 if cfg.init_regressor_ckpt:
     regressor.load_state_dict(load_checkpoint(cfg.init_regressor_ckpt))
     print("[init] decoder pretrained <- {}".format(cfg.init_regressor_ckpt))

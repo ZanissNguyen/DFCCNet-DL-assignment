@@ -10,6 +10,7 @@ from tqdm import tqdm
 import time
 
 from config import load_config
+from regressor_factory import build_regressor
 
 # Mọi tham số đọc từ YAML -> chỉ còn 1 đối số dòng lệnh:  --config configs/xxx.yaml
 cfg = load_config("test")
@@ -30,7 +31,7 @@ resnet50_conv = load_checkpoint(cfg.backbone_ckpt)
 resnet50_conv.cuda()
 resnet50_conv.eval()
 
-regressor = DensityRegressor(10, pool='mean')
+regressor = build_regressor(cfg)
 regressor.load_state_dict(load_checkpoint(cfg.regressor_ckpt))
 regressor.cuda()
 regressor.eval()

@@ -64,7 +64,7 @@ train:
 # --------------------------------------------------------------------------
 test:
   output_dir: ./showimg             # ảnh <im_id>_myout.png (đã tự os.makedirs)
-  eval_split: val                   # val | test
+  eval_split: test                   # val | test
   backbone_ckpt: ./result/backbone.pth          # torch.save(model) - load bằng weights_only=False
   regressor_ckpt: ./result/generate_density.pth  # state_dict
 
