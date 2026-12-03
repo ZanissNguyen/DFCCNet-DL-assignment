@@ -39,6 +39,7 @@ generate_conv:
 # python train.py -c configs/default.yaml
 # --------------------------------------------------------------------------
 train:
+  regressor_name: generate_density
   output_dir: ./output             # stats.txt + *.pth (đã tự os.makedirs)
   eval_split: val                  # split đánh giá sau MỖI epoch : val | test | train
   epochs: 50
@@ -58,6 +59,11 @@ train:
                                    # ./result/generate_density.pth = load decoder pretrained
   step_size: 20                    # StepLR
   step_gamma: 0.9
+
+  # Early Stopping
+  patience: 15                    # Ví dụ: 15
+  min_delta: 0.01                 # Ví dụ: 0.01
+
 
 # --------------------------------------------------------------------------
 # python test.py -c configs/default.yaml

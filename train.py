@@ -96,8 +96,15 @@ with open(anno_file) as f:
 with open(data_split_file) as f:
     data_split = json.load(f)
 
+
+# Early Stopping
+PATIENCE = cfg.patience       # Ví dụ: 15
+MIN_DELTA = cfg.min_delta     # Ví dụ: 0.01
+early_stop_counter = 0
+regressor_name = cfg.regressor_name if cfg.regressor_name else "generate_density"
+
 # Ghi lại config đã resolve để có thể tái lập experiment
-save_config(cfg, join(output_dir, "config.yaml"))
+save_config(cfg, join(output_dir, regressor_name + "_config.yaml"))
 print("[config]", cfg)
 
 
@@ -233,14 +240,26 @@ for epoch in range(0, cfg.epochs):
     with open(stats_file, 'w') as f:
         for s in stats:
             f.write("%s\n" % ','.join([str(x) for x in s]))
-    if best_mae >= val_mae:
+    if val_mae < best_mae - MIN_DELTA:
         best_mae = val_mae
         best_rmse = val_rmse
+        early_stop_counter = 0
+
         if SAVE_BACKBONE:
-            model_name0 = output_dir + '/' + "backbone.pth"
+            model_name0 = join(output_dir, "backbone.pth")
             torch.save(resnet50_conv, model_name0)
-        model_name = output_dir + '/' + "generate_density.pth"
+
+        model_name = join(output_dir, regressor_name + ".pth")
         torch.save(regressor.state_dict(), model_name)
+
+    else:
+        early_stop_counter += 1
+
+    print(f"Early stopping counter: {early_stop_counter}/{PATIENCE}")
 
     print("Epoch {}, Avg. Epoch Loss: {} Train MAE: {} Train RMSE: {} Val MAE: {} Val RMSE: {} Best Val MAE: {} Best Val RMSE: {} ".format(
             epoch + 1, stats[-1][0], stats[-1][1], stats[-1][2], stats[-1][3], stats[-1][4], best_mae, best_rmse))
+    
+    if early_stop_counter >= PATIENCE:
+        print(f"Early stopping triggered at epoch {epoch + 1}")
+        break
