@@ -222,44 +222,83 @@ def eval():
 
 best_mae, best_rmse = 1e7, 1e7
 stats = list()
-for epoch in range(0, cfg.epochs):
+for epoch in range(1, cfg.epochs + 1):
     if FREEZE_BACKBONE:
-        resnet50_conv.eval()      # backbone đóng băng -> không bao giờ ở train mode
+        resnet50_conv.eval()
     else:
         resnet50_conv.train()
+
     regressor.train()
+
     train_loss, train_mae, train_rmse = train()
+
     if scheduler0 is not None:
         scheduler0.step()
     scheduler.step()
+
     resnet50_conv.eval()
     regressor.eval()
+
     val_mae, val_rmse = eval()
-    stats.append((train_loss, train_mae, train_rmse, val_mae, val_rmse))
-    stats_file = join(output_dir, "stats" + ".txt")
-    with open(stats_file, 'w') as f:
-        for s in stats:
-            f.write("%s\n" % ','.join([str(x) for x in s]))
-    if val_mae < best_mae - MIN_DELTA:
+
+    saved = val_mae < best_mae - MIN_DELTA
+
+    if saved:
         best_mae = val_mae
         best_rmse = val_rmse
         early_stop_counter = 0
 
         if SAVE_BACKBONE:
-            model_name0 = join(output_dir, "backbone.pth")
-            torch.save(resnet50_conv, model_name0)
+            torch.save(
+                resnet50_conv,
+                join(output_dir, "backbone.pth")
+            )
 
-        model_name = join(output_dir, regressor_name + ".pth")
-        torch.save(regressor.state_dict(), model_name)
-
+        torch.save(
+            regressor.state_dict(),
+            join(output_dir, regressor_name + ".pth")
+        )
     else:
         early_stop_counter += 1
 
+    stats.append((
+        train_loss, train_mae, train_rmse,
+        val_mae, val_rmse, saved
+    ))
+
     print(f"Early stopping counter: {early_stop_counter}/{PATIENCE}")
 
-    print("Epoch {}, Avg. Epoch Loss: {} Train MAE: {} Train RMSE: {} Val MAE: {} Val RMSE: {} Best Val MAE: {} Best Val RMSE: {} ".format(
-            epoch + 1, stats[-1][0], stats[-1][1], stats[-1][2], stats[-1][3], stats[-1][4], best_mae, best_rmse))
-    
+    print(
+        f"Epoch {epoch}, "
+        f"Train Loss: {train_loss:.6f}, "
+        f"Train MAE: {train_mae:.6f}, "
+        f"Train RMSE: {train_rmse:.6f}, "
+        f"Val MAE: {val_mae:.6f}, "
+        f"Val RMSE: {val_rmse:.6f}, "
+        f"Best Val MAE: {best_mae:.6f}, "
+        f"Best Val RMSE: {best_rmse:.6f}"
+    )
+
+    stats_file = join(output_dir, "stats.txt")
+
+    with open(stats_file, "w") as f:
+        f.write(
+            f"{'Epoch':>6} | {'Saved':>6} | {'Train Loss':>12} | "
+            f"{'Train MAE':>12} | {'Train RMSE':>12} | "
+            f"{'Val MAE':>12} | {'Val RMSE':>12}\n"
+        )
+        f.write("-" * 91 + "\n")
+
+        for epoch_idx, s in enumerate(stats, 1):
+            train_loss, train_mae, train_rmse, val_mae, val_rmse, saved = s
+
+            f.write(
+                f"{epoch_idx:6d} | {str(saved):>6} | "
+                f"{train_loss:12.6f} | {train_mae:12.6f} | "
+                f"{train_rmse:12.6f} | {val_mae:12.6f} | "
+                f"{val_rmse:12.6f}\n"
+            )
+
     if early_stop_counter >= PATIENCE:
-        print(f"Early stopping triggered at epoch {epoch + 1}")
+        print(f"Early stopping triggered at epoch {epoch}.")
         break
