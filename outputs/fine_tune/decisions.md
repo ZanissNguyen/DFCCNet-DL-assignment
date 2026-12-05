@@ -118,6 +118,8 @@ Why: with 61 images a +2.2 MAE shift has CI95 [−0.21, +4.56]. I did not claim 
 Deleted only my own temporary downloads (scratchpad data, `E:\…\_dl_tmp`); kept `.venv/` (needed to rerun). `*.pth` and `*.npy` stay gitignored (checkpoints are shared as files; the 61 predicted density maps per model are regenerable).
 Added `showimg/` (output of the official `test.py`) to `.gitignore`. Updated `MANUAL.md` (new `stats.txt` format, new keys) and `README.md` (pointer). Committed locally on `fine-tune` in logical groups; **nothing pushed**.
 
+**D22. (User decision, after the run) Report validation on the official 61 images.** The 59-image figure (excluding the cross-split duplicates 471/472) stays only as a supplementary line in `metrics.json`; headline numbers are the 61-image ones (baseline MAE 9.04 / RMSE 12.31). Test-set handling of duplicate pairs is still open.
+
 ## F. Deviations from the step prompts (and why)
 
 | Prompt asked | What I did | Why |
