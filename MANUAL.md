@@ -335,6 +335,23 @@ python density_show.py --npy chicken/annocation/1.npy
 
 ---
 
+## 9. Công cụ đánh giá / phân tích (nghiên cứu fine-tune decoder)
+
+Tất cả nhận `--config` (xem `configs/baseline_eval.yaml`, `finetuned_eval.yaml`, `diag_sigma4_eval.yaml`, `gt_density.yaml`); kết quả và kết luận ở `outputs/fine_tune/` (`experiment_notes.md`, `decisions.md`, `HANDOFF.md`).
+
+| Script | Việc | Ghi chú |
+|---|---|---|
+| `generate_density.py` | sinh GT density (train+val) từ điểm annotation | `recipe: fixed|img_nn` |
+| `probe_gt_density.py` | so các công thức GT với đầu ra decoder pretrained trên ảnh **train** | không đụng val/test |
+| `eval_baseline.py` | MAE/RMSE, `per_image_errors*.csv`, `metrics*.json`, thời gian (bỏ warm-up), ảnh trực quan | từ chối `split: test` trừ khi `allow_test: true` |
+| `analyze_errors.py` | top-k lỗi, đếm dư/thiếu, lỗi theo mật độ, tương quan, thư viện ảnh lỗi | cần `pred_density_*` do eval_baseline lưu |
+| `compare_models.py` | so cặp hai mô hình (bootstrap CI, hoán vị), `metrics.json` song song | |
+| `plot_curves.py` | đường cong học + chẩn đoán hội tụ | đọc `stats.txt` |
+| `check_configs.py` | bắt khóa YAML sai chính tả / thiếu | `load_config` bỏ qua khóa lạ một cách im lặng |
+| `outputs/fine_tune/verify_notes.py` | kiểm tra các con số trong `experiment_notes.md` với dữ liệu gốc | không cần GPU |
+
+---
+
 ## 8. Chạy trên Kaggle GPU
 
 Repo có sẵn [`notebooks/kaggle.ipynb`](notebooks/kaggle.ipynb). Notebook sẽ:
