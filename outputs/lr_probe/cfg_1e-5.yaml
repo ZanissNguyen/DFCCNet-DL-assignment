@@ -1,0 +1,17 @@
+train:
+  output_dir: ./outputs/lr_probe/lr_1e-5
+  best_ckpt_name: probe.pth
+  init_backbone_ckpt: ./result/backbone.pth
+  init_regressor_ckpt: ./result/generate_density.pth
+  freeze_backbone: true
+  save_backbone: false
+  eval_split: val
+  seed: 42
+  eval_before_train: false
+  val_loss: true
+  epochs: 3
+  max_train_images: 60
+  learning_rate: 1.0e-5
+  scheduler: step
+  step_size: 1000
+  empty_cache_each_step: false

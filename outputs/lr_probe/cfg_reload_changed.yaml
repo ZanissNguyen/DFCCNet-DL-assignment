@@ -1,0 +1,5 @@
+test:
+  output_dir: ./outputs/lr_probe/reload_viz
+  eval_split: val
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./outputs/lr_probe/lr_1e-5/probe.pth
