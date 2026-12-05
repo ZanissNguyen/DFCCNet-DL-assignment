@@ -4863,5 +4863,120 @@
   "csv_na_representation": "NA; count 0 is not used to represent missing annotations/boxes",
   "sources": {
     "rgb_gray_formula": "https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html"
+  },
+  "label_exports": {
+    "files": {
+      "count": "count_labels.json",
+      "brightness": "brightness_labels.json",
+      "overlap": "overlap_labels.json"
+    },
+    "schema": {
+      "root_keys": [
+        "train",
+        "val",
+        "test"
+      ],
+      "entry": "original image filename: lowercase label or JSON null"
+    },
+    "policy": {
+      "preserve_all_images_and_original_splits": true,
+      "preserve_duplicate_content_records": true,
+      "eligibility": {
+        "count": "eligible_count",
+        "brightness": "eligible_brightness",
+        "overlap": "eligible_overlap"
+      },
+      "count_groups": {
+        "low": "n<100",
+        "medium": "100<=n<=120",
+        "high": "n>120"
+      },
+      "brightness_threshold_source": "brightness.tertiles_train",
+      "overlap_threshold_source": "overlap.positive_train_tertiles",
+      "level_boundaries": "low<=q1; q1<medium<=q2; high>q2",
+      "overlap_zero": "none when eligible; zero is distinct from missing",
+      "missing_or_ineligible": null,
+      "interpretation": "Derived EDA group labels, not new manual ground truth"
+    },
+    "coverage": {
+      "count": {
+        "train": {
+          "low": 127,
+          "medium": 34,
+          "high": 255,
+          "none": 0,
+          "null": 0,
+          "total": 416
+        },
+        "val": {
+          "low": 20,
+          "medium": 7,
+          "high": 34,
+          "none": 0,
+          "null": 0,
+          "total": 61
+        },
+        "test": {
+          "low": 43,
+          "medium": 13,
+          "high": 66,
+          "none": 0,
+          "null": 1,
+          "total": 123
+        }
+      },
+      "brightness": {
+        "train": {
+          "low": 139,
+          "medium": 138,
+          "high": 139,
+          "none": 0,
+          "null": 0,
+          "total": 416
+        },
+        "val": {
+          "low": 22,
+          "medium": 21,
+          "high": 18,
+          "none": 0,
+          "null": 0,
+          "total": 61
+        },
+        "test": {
+          "low": 44,
+          "medium": 36,
+          "high": 43,
+          "none": 0,
+          "null": 0,
+          "total": 123
+        }
+      },
+      "overlap": {
+        "train": {
+          "low": 139,
+          "medium": 138,
+          "high": 139,
+          "none": 0,
+          "null": 0,
+          "total": 416
+        },
+        "val": {
+          "low": 0,
+          "medium": 0,
+          "high": 0,
+          "none": 0,
+          "null": 61,
+          "total": 61
+        },
+        "test": {
+          "low": 0,
+          "medium": 0,
+          "high": 0,
+          "none": 0,
+          "null": 123,
+          "total": 123
+        }
+      }
+    }
   }
 }
