@@ -3,7 +3,7 @@
 #   python analyze_errors.py --config configs/finetuned_eval.yaml
 #   python compare_models.py --config configs/finetuned_eval.yaml
 #   python plot_curves.py    --config configs/finetuned_eval.yaml
-# split stays `val` (test is only allowed after the protocol is agreed with Quan).
+# MAIN run = configs/finetune_decoder.yaml (paper-style GT). split stays `val` (test only after the protocol is agreed with Quan).
 eval_baseline:
   model_name: fine_tuned
   split: val
@@ -40,7 +40,7 @@ compare_models:
   output_dir: ./outputs/fine_tune/evaluation
   metrics_out: metrics.json    # side-by-side metrics file name
   unchanged_tol: 0.25          # |change in |error|| below this many counts = "unchanged"
-  n_vis_each: 0                # selected checkpoint == pretrained decoder (identical predictions) -> no extra side-by-sides
+  n_vis_each: 3                # 3 most improved + 3 most degraded + 3 least changed images
   vis_sigma: 2.0
   note: "Same split (val), same preprocessing, batch 1, 600x336 input. Selection of the fine-tuned epoch used val MAE, so its val numbers are optimistically biased; test not used."
 

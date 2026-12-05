@@ -1,15 +1,23 @@
 # ===========================================================================
-# CONTROL EXPERIMENT: fine-tune ONLY the original DensityRegressor, backbone frozen.
+# MAIN fine-tune: ONLY the original DensityRegressor is trained, backbone frozen.
+# GT density follows the paper (3.1.2): one Gaussian per image whose size is beta x the image's mean
+# nearest-neighbour distance (beta=0.1 picked by fit to the pretrained decoder on TRAIN images, probe_gt_density.py).
 #
-#   python generate_density.py --config configs/finetune_decoder.yaml   # once: GT density maps (train+val)
+#   python generate_density.py --config configs/finetune_decoder.yaml    # once: GT maps for train+val -> chicken/annocation_imgnn
 #   python train.py            --config configs/finetune_decoder.yaml
-#   python test.py             --config configs/finetune_decoder.yaml   # reload check on val
+#   python test.py             --config configs/finetune_decoder.yaml    # reload check on val (NOT test)
 #
-# Only differences from configs/default.yaml are listed (the rest - data paths, conv kernels, gpu - is inherited).
-# Selection is by VALIDATION MAE; the test split is never used (train.py refuses eval_split=test).
-# See outputs/fine_tune/decisions.md for the reasoning behind every value.
+# Only differences from configs/default.yaml are listed. Selection is by VALIDATION MAE (train.py refuses eval_split=test).
+# Control/ablation with a fixed-sigma GT recipe: configs/finetune_decoder_sigma4.yaml.  Reasons: outputs/fine_tune/decisions.md
 # ===========================================================================
+generate_density:
+  recipe: img_nn
+  beta: 0.1
+  out_dir: annocation_imgnn
+  splits: [train, val]
+
 train:
+  density_dir: annocation_imgnn
   output_dir: ./outputs/fine_tune
   best_ckpt_name: fine_tune_density.pth      # decoder state_dict only (no backbone)
 
@@ -24,26 +32,23 @@ train:
   seed: 42
   deterministic: true
   eval_before_train: true                    # epoch 0 = pretrained decoder; it is also a best-model candidate
-  eval_train_at_epoch0: true                 # train MAE/MSE of the pretrained decoder (generalisation-gap baseline)
-  val_loss: true                             # val MSE needs GT maps for val (generate_density.py makes them)
+  eval_train_at_epoch0: false
+  val_loss: true
 
-  # optimisation. LR chosen on VAL with a short probe (outputs/lr_probe: 3 passes x 60 train images, batch 1, Adam):
-  #   1e-8 -> val MAE 8.90/8.81/8.82 | 1e-7 -> 9.94/12.19/13.91 | 1e-6 -> 10.03/12.71/10.01 | 1e-5 -> 10.44/35.04/8.95
-  #   (epoch-0 pretrained = 9.04). Only 1e-8 never got worse; >=1e-7 is unstable or degrades the COUNT while val MSE falls.
-  # The original training used 1e-5; 1e-8 is 1000x lower because the decoder is already trained on Dense-Chicken.
+  # LR 1e-8 (original training used 1e-5): see outputs/lr_probe and decisions.md D14
   epochs: 20
   learning_rate: 1.0e-8
   scheduler: cosine
   cosine_eta_min: 0.0
   extra_loss_weight: 1.0e-9                  # unchanged from the original (effectively zero)
-  early_stop_patience: 6
+  early_stop_patience: 3
   early_stop_min_delta: 0.0
   save_last: true
-  empty_cache_each_step: false               # speed only (peak GPU memory ~3.7 GB fits the 6 GB card)
+  empty_cache_each_step: false               # speed only (peak GPU memory ~3.7 GB)
 
 # reload check: the fine-tuned decoder must load through the unmodified test.py
 test:
   output_dir: ./showimg/finetune_decoder
   eval_split: val
-  backbone_ckpt: ./result/backbone.pth       # backbone is the frozen pretrained one
+  backbone_ckpt: ./result/backbone.pth       # frozen pretrained backbone
   regressor_ckpt: ./outputs/fine_tune/fine_tune_density.pth

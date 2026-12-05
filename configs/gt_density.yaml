@@ -9,3 +9,6 @@ gt_density:
   fixed_sigmas: [0.7, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0]   # network-resolution px (600x336)
   adaptive_betas: [0.1, 0.2, 0.3, 0.5]                  # sigma_i = beta * mean dist to 3 NN
   box_fracs: [0.1, 0.2, 0.3, 0.5]                       # sigma = frac * mean box side (train boxes)
+  # variants following the paper (3.1.2): mean nearest-neighbour distance of the image sets the Gaussian size
+  img_nn_betas: [0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.75, 1.0]   # sigma = beta * mean NN distance (one value per image)
+  pt_nn1_betas: [0.1, 0.2, 0.3, 0.5]                               # per-point sigma = beta * own NN distance

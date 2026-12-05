@@ -85,6 +85,38 @@ def boxed(im_id, frac):
     return d
 
 
+def nn1(im_id):
+    """distance of every point to its nearest neighbour, in network px"""
+    p = pts_net(im_id).astype(np.float32)
+    d = np.sqrt(((p[:, None] - p[None]) ** 2).sum(-1)); np.fill_diagonal(d, np.inf)
+    return p, d.min(1)
+
+
+def render_sigmas(p, sig):
+    d = np.zeros((H, W), np.float32)
+    for (x, y), s_ in zip(p.astype(int), sig):
+        s_ = float(max(s_, 0.5)); r = int(np.ceil(3 * s_))
+        x0, x1, y0, y1 = max(0, x - r), min(W, x + r + 1), max(0, y - r), min(H, y + r + 1)
+        gx = np.exp(-((np.arange(x0, x1) - x) ** 2) / (2 * s_ * s_)); gy = np.exp(-((np.arange(y0, y1) - y) ** 2) / (2 * s_ * s_))
+        g = np.outer(gy, gx); d[y0:y1, x0:x1] += g / g.sum()
+    return d
+
+
+def paper_img_nn(im_id, beta):
+    """Paper 3.1.2: mean nearest-neighbour distance of the image -> ONE Gaussian size per image (sigma = beta * mean NN dist)."""
+    p, d = nn1(im_id); return render_sigmas(p, np.full(len(p), beta * d.mean()))
+
+
+def paper_cv_window(im_id):
+    """Same, but the mean NN distance is the odd WINDOW size and sigma follows OpenCV's rule sigma=0.3*((k-1)/2-1)+0.8."""
+    p, d = nn1(im_id); k = max(3, int(round(d.mean())) // 2 * 2 + 1); sig = 0.3 * ((k - 1) * 0.5 - 1) + 0.8
+    return render_sigmas(p, np.full(len(p), sig))
+
+
+def pt_nn1(im_id, beta):
+    p, d = nn1(im_id); return render_sigmas(p, beta * d)
+
+
 def blocks(a, b):
     h, w = a.shape[0] // b * b, a.shape[1] // b * b
     return a[:h, :w].reshape(h // b, b, w // b, b).sum((1, 3))
@@ -97,6 +129,11 @@ def corr(a, b):
 cands = {"fixed_s{}".format(s): (lambda i, s=s: fixed(i, s)) for s in cfg.fixed_sigmas}
 cands.update({"adaptive_b{}".format(b): (lambda i, b=b: adaptive(i, b)) for b in cfg.adaptive_betas})
 cands.update({"box_f{}".format(f): (lambda i, f=f: boxed(i, f)) for f in cfg.box_fracs})
+for b in cfg.img_nn_betas:
+    cands["paper_imgNN_b{}".format(b)] = (lambda i, b=b: paper_img_nn(i, b))
+cands["paper_cvwindow"] = paper_cv_window
+for b in cfg.pt_nn1_betas:
+    cands["pt_NN1_b{}".format(b)] = (lambda i, b=b: pt_nn1(i, b))
 stats = {k: {"rel_mse": [], "r_pix_smooth": [], "r_blk8": [], "r_blk24": [], "r_blk48": [], "count_ratio": []} for k in cands}
 preds = {}
 for im_id in ids:

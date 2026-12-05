@@ -79,7 +79,10 @@ train:
 # python generate_density.py -c configs/default.yaml   (dataset ships no GT density maps)
 # --------------------------------------------------------------------------
 generate_density:
-  sigma: 4.0                       # Gaussian sigma in px at the ORIGINAL 1280x720 resolution
+  recipe: fixed                    # fixed | img_nn (paper 3.1.2: sigma = beta * mean nearest-neighbour distance of the image)
+  sigma: 4.0                       # fixed: Gaussian sigma in px at the ORIGINAL 1280x720 resolution
+  beta: 0.1                        # img_nn only
+  out_dir: ~                       # ~ = common.density_dir; else folder name under data_path
   splits: [train, val]             # test is never generated
   overwrite: false
 
