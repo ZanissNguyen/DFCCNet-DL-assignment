@@ -36,16 +36,16 @@
     "MAPE_pct": 8.917560594005739,
     "timing": {
       "end_to_end_incl_jpeg_decode_resize_kernel_disk_reads": {
-        "ms_per_image": 132.38,
-        "fps": 7.55
+        "ms_per_image": 144.54,
+        "fps": 6.92
       },
       "model_only_gpu_synchronized_kernels_read_from_disk_per_image": {
-        "ms_per_image": 120.42,
-        "fps": 8.3
+        "ms_per_image": 125.18,
+        "fps": 7.99
       },
       "model_only_gpu_synchronized_kernels_cached_in_ram": {
-        "ms_per_image": 117.63,
-        "fps": 8.5
+        "ms_per_image": 119.7,
+        "fps": 8.35
       }
     },
     "excluding_cross_split_duplicates": {
@@ -195,7 +195,7 @@
     "python": "3.13.7",
     "os": "Windows-11-10.0.26300-SP0",
     "nvidia_smi": "576.88",
-    "git_commit": "a444632",
+    "git_commit": "4984511",
     "git_dirty": true
   }
 }

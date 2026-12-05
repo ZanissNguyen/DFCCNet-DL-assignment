@@ -55,29 +55,29 @@
     "end_to_end_incl_jpeg_decode_resize_kernel_disk_reads": {
       "n_timed": 56,
       "n_warmup_excluded": 5,
-      "ms_per_image_mean": 132.37794821595475,
-      "ms_per_image_median": 131.55070002540015,
-      "ms_per_image_std": 2.7361083505481942,
-      "ms_per_image_p95": 138.4282499930123,
-      "fps_from_mean": 7.5541282628784225
+      "ms_per_image_mean": 144.53937857407644,
+      "ms_per_image_median": 144.8583500168752,
+      "ms_per_image_std": 5.424309507081875,
+      "ms_per_image_p95": 151.75225003622472,
+      "fps_from_mean": 6.918529814264422
     },
     "model_only_gpu_synchronized_kernels_read_from_disk_per_image": {
       "n_timed": 56,
       "n_warmup_excluded": 5,
-      "ms_per_image_mean": 120.42113750171016,
-      "ms_per_image_median": 120.09370001032948,
-      "ms_per_image_std": 1.4419729210565104,
-      "ms_per_image_p95": 123.2346000324469,
-      "fps_from_mean": 8.304189951583862
+      "ms_per_image_mean": 125.17856786040024,
+      "ms_per_image_median": 124.85384996398352,
+      "ms_per_image_std": 2.749904965016337,
+      "ms_per_image_p95": 129.57104998349678,
+      "fps_from_mean": 7.98858795952359
     },
     "model_only_gpu_synchronized_kernels_cached_in_ram": {
       "n_timed": 56,
       "n_warmup_excluded": 5,
-      "ms_per_image_mean": 117.62781607311419,
-      "ms_per_image_median": 117.66104999696836,
-      "ms_per_image_std": 2.7224865592542873,
-      "ms_per_image_p95": 121.67050001153257,
-      "fps_from_mean": 8.50139051615502
+      "ms_per_image_mean": 119.69790892804407,
+      "ms_per_image_median": 119.53285001800396,
+      "ms_per_image_std": 2.1822589216064565,
+      "ms_per_image_p95": 124.19317501189653,
+      "fps_from_mean": 8.354364825212995
     },
     "peak_gpu_memory_allocated_MB": 1584.21875,
     "note": "end_to_end = open+decode+resize+normalise+H2D+forward (like test.py's t2-t1, which also includes the 10 kernel .npy reads in utils.extract_features). model_only_* start after the image is on the GPU. Pass A and pass B predictions differ by at most 0 counts."
@@ -91,7 +91,7 @@
     "python": "3.13.7",
     "os": "Windows-11-10.0.26300-SP0",
     "nvidia_smi": "576.88",
-    "git_commit": "a444632",
+    "git_commit": "4984511",
     "git_dirty": true
   },
   "provenance": {
