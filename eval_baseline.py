@@ -20,7 +20,6 @@ density maps, so it is a Gaussian rendering of the points (never used in metrics
 Safety: evaluating on `test` is refused unless eval_baseline.allow_test: true.
 """
 import os
-import sys
 import csv
 import json
 import time
@@ -235,7 +234,7 @@ metrics = {
         "gpu_total_memory_MB": torch.cuda.get_device_properties(0).total_memory // 2 ** 20,
         "torch": torch.__version__, "torch_cuda": torch.version.cuda,
         "cudnn": torch.backends.cudnn.version(), "python": platform.python_version(),
-        "os": platform.platform(), "nvidia_smi": git and None,
+        "os": platform.platform(), "nvidia_smi": None,
         "git_commit": git("rev-parse", "--short", "HEAD"),
         "git_dirty": bool(git("status", "--porcelain")),
     },

@@ -33,8 +33,6 @@ base_val, base_train_mae = vmae[0], tmae[0]            # epoch-0 values (nan if 
 fig, ax = plt.subplots(2, 3, figsize=(18, 9))
 ax[0, 0].plot(ep[tr], tm[tr], "o-", label="train MSE (running avg over epoch)")
 ax[0, 0].plot(ep, vl, "s-", label="val MSE")
-if not np.isnan(tl[0]) or True:
-    ax[0, 0].axhline(0, color="none")
 ax[0, 0].set_xlabel("epoch"); ax[0, 0].set_ylabel("density-map MSE"); ax[0, 0].set_title("Loss: train vs val"); ax[0, 0].legend()
 ax[0, 1].plot(ep, tmae, "o-", label="train MAE (running)"); ax[0, 1].plot(ep, vmae, "s-", label="val MAE")
 ax[0, 1].axhline(base_val, color="gray", ls="--", label="pretrained val MAE {:.2f}".format(base_val))

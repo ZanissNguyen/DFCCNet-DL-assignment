@@ -112,7 +112,7 @@ def top_share(d, frac=0.02):
 
 
 F = {k: [] for k in ("brightness", "contrast", "laplacian_var", "nn_spacing_px", "block_loc_error_pct",
-                     "conc_ratio_pred_over_gt", "neg_mass_pct")}
+                     "conc_ratio_pred_over_gt")}
 reg = np.zeros(3); reg_gt = np.zeros(3)
 dens_cache, gtd_cache, diff_cache = {}, {}, {}
 for i, im_id in enumerate(ids):
@@ -124,14 +124,12 @@ for i, im_id in enumerate(ids):
     bp, bg = block_sum(d), block_sum(g)
     F["block_loc_error_pct"].append(100 * np.abs(bp - bg).sum() / bg.sum())
     F["conc_ratio_pred_over_gt"].append(top_share(d) / top_share(g))
-    F["neg_mass_pct"].append(0.0)
     thirds = np.array_split(np.arange(bp.shape[0]), 3)
     for t, rr in enumerate(thirds):
         reg[t] += (bp[rr].sum() - bg[rr].sum()); reg_gt[t] += bg[rr].sum()
     dens_cache[im_id], gtd_cache[im_id], diff_cache[im_id] = d, g, bp - bg
 for k in F:
     F[k] = np.array(F[k])
-F.pop("neg_mass_pct")
 res["signed_error_by_vertical_third(top=far,bottom=near)"] = {
     n: {"sum_signed_error": float(reg[i]), "gt_share_pct": float(100 * reg_gt[i] / reg_gt.sum()),
         "relative_bias_pct": float(100 * reg[i] / reg_gt[i])} for i, n in enumerate(("top", "middle", "bottom"))}

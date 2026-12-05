@@ -4,9 +4,7 @@ from utils import (MAPS, Transform, TransformTrain, extract_features, ExtraLoss,
                    set_conv_dir, load_checkpoint)
 from PIL import Image
 import os
-import sys
 import time
-import math
 import json
 import hashlib
 import platform
