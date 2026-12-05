@@ -6,4 +6,5 @@ result/
 .venv/
 docs/
 *.zip
-*.pycshowimg/
+*.pyc
+showimg/
