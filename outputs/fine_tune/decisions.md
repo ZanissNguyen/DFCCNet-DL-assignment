@@ -71,7 +71,7 @@ Rejected: adaptive kernels (worse fit), box-based kernels (worse fit, and only t
 Verified with a round-trip test (no differing keys).
 
 **D13. `train.py` extended; model, loss, data pipeline and decoder untouched.**
-Added: seed + cudnn determinism; refusal of `eval_split: test` for selection; epoch-0 evaluation of the loaded checkpoint as a best-model candidate;
+Added: seed + cuDNN deterministic flag (later shown NOT to give bit-identical runs, see D28); refusal of `eval_split: test` for selection; epoch-0 evaluation of the loaded checkpoint as a best-model candidate;
 no ImageNet download when a backbone checkpoint is given; per-epoch SHA-256 check of backbone weights *and BatchNorm running stats* (aborts if changed);
 non-finite-loss abort; early stopping; cosine scheduler option; richer `stats.txt` (epoch, losses, MAEs, LR, time); `run_info.json` with provenance and sanity data;
 `empty_cache_each_step` option (default = original behaviour; off for fine-tune: saves ~100 ms/step, no numerical effect).
@@ -141,6 +141,12 @@ Also added `probe_gt_density` variants, `generate_density.py` recipes (`fixed`, 
 
 **D27. Wording discipline for claims.** "Improvement" is not claimed anywhere; "calibration", "not significant", "optimistic (selected on val)" are. The mechanism (MSE rewards lowering diffuse mass) stays labelled as inference.
 
+**D28. Final verification pass (plan in `plan_and_reviews.md`, executed after the user confirmed D1–D27 unchanged).**
+Results: (1) `check_configs.py` lints all 9 configs: 0 problems; a negative control (typo key, unknown section, missing keys) is caught. (2) **Determinism test: two identical sanity runs gave different weights** (val MAE after 24 steps 13.7442 vs 13.7433) → the claim "deterministic" was
+softened everywhere to "seeded, not bit-reproducible"; I did not enable `torch.use_deterministic_algorithms` (could change speed/numerics of the reported run) and did not hunt for the cause. (3) Paper Fig. 9 read: levels <100 / 100–200 / >200 with 64/58/62 images = val+test pooled (thresholds verified from GT labels), so Table 8 cannot be compared with val-only numbers; our per-level val numbers are in the notes.
+(4) Code review: removed junk lines/unused imports (no behaviour change); **regression gate PASS** — per-image CSVs byte-identical, metrics equal. (5) `verify_notes.py` recomputes 48 headline numbers from raw artefacts: it caught that timing varies ±5–9 % between repeats (notes now say differences between rows are noise) and that the density-level comparison was missing (added).
+(6) Docs (`example.yaml`, `MANUAL.md` §9, README), `HANDOFF.md` + `SHA256SUMS.txt`, deliverables audit PASS. Not done on purpose: test evaluation (D7), push, editing the team's Kaggle notebook (issues listed in `HANDOFF.md` §6), re-tuning LR/β (D14, D24).
+
 ## F. Deviations from the step prompts (and why)
 
 | Prompt asked | What I did | Why |
@@ -180,5 +186,7 @@ Also added `probe_gt_density` variants, `generate_density.py` recipes (`fixed`, 
 7. Đọc bài báo (bạn cung cấp PDF): baseline khớp (9,04 vs 9,03). Không có LR/epoch/batch, giao thức FPS, hay định nghĩa mức mật độ (Hình 9) → không so được các mục đó (D23).
 
 **Phát hiện cần nói với nhóm:** (a) ảnh trùng hệt giữa val và test (471=540, 472=541) dù bài nói các tập lấy từ video khác nhau; (b) file kernel của mã gốc chỉ có 3 kích thước khác nhau dù bài mô tả 5 tỉ lệ (_08=_09, _11=_12); (c) file annotation hiện dùng có 70.805 điểm train, bài ghi 70.777.
+
+**Rà soát cuối (D28):** thử tái lập cho thấy hai lần chạy giống hệt nhau **không** cho trọng số giống bit-to-bit (lệch ~1e-3 MAE), nên lời khẳng định đã hạ xuống "có seed, không tái lập tuyệt đối"; thời gian chạy dao động ±5–9% giữa các lần đo; kiểm tra hồi quy sau khi dọn mã đạt (CSV từng ảnh giống từng byte); 48/48 con số trong ghi chú khớp dữ liệu gốc.
 
 **Cần bạn xử lý tiếp:** chốt giao thức test với Quân (chạy một lần cho baseline và checkpoint epoch 2; xử lý cặp ảnh trùng); nếu có thống kê EDA của Đ Phát thì gửi để nối với phân tích lỗi; nhánh `fine-tune` chỉ ở máy bạn, chưa push.

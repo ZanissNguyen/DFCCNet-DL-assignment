@@ -51,4 +51,17 @@ A1 fallback = if two identical runs differ, soften the wording ("seeded; not bit
 
 ---
 ## Execution log
-(appended during execution)
+| Step | Outcome |
+|---|---|
+| P0 | golden snapshot of 3 per-image CSVs + key metrics taken |
+| 1 | `check_configs.py` committed; 9 configs, 0 problems; negative control caught typo key / unknown section / missing keys |
+| 2 | determinism test: **FAILED as a claim** (decoder SHA differs; val MAE after 24 steps 13.7442 vs 13.7433) → fallback applied: wording softened, no further hunting |
+| 3 | Fig. 9 extracted from the PDF's raw JPEG stream (pypdf's decode limit not raised): levels <100/100–200/>200, 64/58/62 = val+test; thresholds verified from GT labels; per-level val numbers added to notes (not comparable: pooled with test) |
+| 4 | review: removed `git and None`, `neg_mass_pct` placeholder, `or True` junk, unused imports; no behaviour change |
+| 5 | gate: 3 per-image CSVs byte-identical, metrics equal → PASS; train.py smoke run OK |
+| 6 | `verify_notes.py`: 48 numbers re-derived; found timing noise and a missing level table → notes fixed → 48/48 |
+| 7 | `HANDOFF.md`, `SHA256SUMS.txt` (verified with `sha256sum -c`) |
+| 8 | audit PASS (all required deliverables present; CSV columns exact; metrics.json has both models + timing) |
+| 9 | local commits only; temp files deleted; the user's PDF left untracked |
+
+Execution incident: the first attempt to write steps 8–9 into `decisions.md`/this log failed with a Python syntax error (nothing was written) while the commit commands still ran; the edits were re-applied and committed afterwards, so the earlier commit `1bf3487` does not contain them.
