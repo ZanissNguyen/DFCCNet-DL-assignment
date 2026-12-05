@@ -1,160 +1,160 @@
 # Experiment notes — decoder-only fine-tune of DFCCNet on Dense-Chicken (control branch)
 
-Branch `fine-tune` (from `master@dff0537`, uncommitted work on top). Every number below states its split. **All results are on the
-validation split (61 images). The test split was never evaluated or used** (protocol with Quân not confirmed; see §9).
-Reasons for each design choice are in [`decisions.md`](decisions.md).
+Branch `fine-tune` (from `master@dff0537`). Every number states its split. **All results are on the validation split (61 images). The test
+split was never evaluated or used** (protocol with Quân not confirmed; see §9–10). The reasoning behind each design choice is in
+[`decisions.md`](decisions.md). *Revision note:* the first version of this file (written before the paper PDF was available) concluded that fine-tuning
+*degraded* counting. The paper's GT-density recipe changed that picture, so §1–§7 were rewritten; the old fixed-σ run is kept as an ablation.
 
 ## 1. Hypothesis tested
 
 > **H.** With the ResNet50-FPN backbone frozen, continuing to train the *original, unchanged* `DensityRegressor` on the Dense-Chicken train split
-> (original MSE loss, GT density maps rendered from the point annotations) lowers the **validation count MAE** below the pretrained
-> Dense-Chicken checkpoint's 9.04.
+> (original MSE loss; GT density maps rendered from the point annotations) lowers the **validation count MAE** below the released checkpoint's 9.04.
 
-Prior expectation: little or no gain, because the released decoder was already trained on this data (the backbone's BatchNorm counters, 18304 = 416 × 44, are consistent with 44 epochs over
-the 416 train images — an inference, not documented anywhere). This run is therefore a *control*: if a plain decoder fine-tune cannot beat the pretrained model, any later gain from a
-changed decoder cannot be credited to "more training on the same data".
+Prior expectation: little or no gain, because the released decoder was already trained on this data (the backbone's BatchNorm counters, 18304 = 416 × 44,
+are consistent with 44 epochs over the 416 train images — an inference). The run is a *control* for the decoder-enhancement study.
 
-**Result: H is rejected.** The best epoch by validation MAE is epoch 0 — the pretrained decoder itself. Training moved the count the wrong way.
+**Result: H is not supported.** Best validation MAE after fine-tuning is **8.76** vs 9.04 (−0.28, bootstrap 95 % CI [−1.39, +0.80], paired permutation p = 0.62; SE of a 61-image MAE ≈ 1.08).
+That difference is indistinguishable from zero, and it is explained by a **uniform 2.8 % shrink of every predicted count** (a one-scalar recalibration), not by better localisation (§6).
+With a different GT recipe (fixed σ) the same fine-tune made counts clearly *worse* (val MAE 11.27 after 6 epochs): the size of the drift depends on the GT recipe, the absence of a real gain does not.
 
 ## 2. How to reproduce
 
 ```bash
-# once: environment (Python 3.13, torch 2.11+cu128 here; see requirements.txt for the original 1.11/3.8) and data/checkpoints
-#   chicken/{images,conv,annocation}, chicken/*.json  and  result/{backbone.pth,generate_density.pth}  (all gitignored)
-python generate_conv.py   --config configs/default.yaml      # only if chicken/conv is missing (needs single_chick/, not in the Kaggle dataset)
-python generate_density.py --config configs/default.yaml     # GT density maps for train+val (sigma 4 px @1280x720)
-python test.py            --config configs/default.yaml      # baseline, split val (official script)
-python eval_baseline.py   --config configs/baseline_eval.yaml     # + per-image CSV, metrics.json, plots, timing
-python analyze_errors.py  --config configs/baseline_eval.yaml
-python train.py           --config configs/finetune_decoder.yaml  # ~20 min for the 6 epochs that ran
-python eval_baseline.py   --config configs/finetuned_eval.yaml    # selected checkpoint
-python eval_baseline.py   --config configs/finetuned_last_eval.yaml   # last epoch (diagnostic)
-python analyze_errors.py  --config configs/finetuned_last_eval.yaml
-python compare_models.py  --config configs/finetuned_eval.yaml ; python compare_models.py --config configs/finetuned_last_eval.yaml
-python plot_curves.py     --config configs/finetuned_eval.yaml
+# environment: Python 3.13, torch 2.11+cu128 (original: 3.8 / 1.11). Data/checkpoints (gitignored):
+#   chicken/{images,conv}, chicken/*.json  and  result/{backbone.pth,generate_density.pth}  (Kaggle: zaniss/dense-chicken-from-dfccnet, zaniss/dfccnet)
+python test.py             --config configs/default.yaml            # official baseline script, split val
+python eval_baseline.py    --config configs/baseline_eval.yaml      # + per-image CSV, metrics.json, plots, timing
+python analyze_errors.py   --config configs/baseline_eval.yaml
+python generate_density.py --config configs/finetune_decoder.yaml   # paper-style GT maps -> chicken/annocation_imgnn (train+val)
+python train.py            --config configs/finetune_decoder.yaml   # MAIN run (~17 min, 5 epochs before early stop)
+python test.py             --config configs/finetune_decoder.yaml   # reload check of the fine-tuned checkpoint (val)
+python eval_baseline.py / analyze_errors.py / compare_models.py / plot_curves.py  --config configs/finetuned_eval.yaml
+# ablation (fixed-sigma GT) + diagnostic evaluation of its last epoch:
+python generate_density.py --config configs/finetune_decoder_sigma4.yaml ; python train.py --config configs/finetune_decoder_sigma4.yaml
+python eval_baseline.py / analyze_errors.py / compare_models.py / plot_curves.py  --config configs/diag_sigma4_eval.yaml
 ```
 
-Init checkpoints (Kaggle model `zaniss/dfccnet`, variation `baseline-from-article`, v1): `backbone.pth` sha256 `2bce107f0f58bb8a…`,
-`generate_density.pth` `304bd5b4c69fcf87…`. Split file `5d9c50ac2ff19e0f…`, annotation `f6086f5df23dd749…` (full hashes in `run_info.json`).
+Init checkpoints (Kaggle model `zaniss/dfccnet`, `baseline-from-article` v1): `backbone.pth` sha256 `2bce107f0f58bb8a…`, `generate_density.pth` `304bd5b4c69fcf87…`;
+split `5d9c50ac2ff19e0f…`; annotation `f6086f5df23dd749…` (full hashes in `run_info.json`).
 
 ## 3. Setup actually used
 
-| Item | Value |
-|---|---|
-| Backbone | pretrained Dense-Chicken ResNet50-FPN, `requires_grad=False`, `eval()` re-applied every epoch; SHA-256 of all tensors incl. BN running stats unchanged before/after each epoch (negative control proves the check detects BN drift) |
-| Decoder | original `DensityRegressor(10)` (799,469 params), initialised from `generate_density.pth`, the only thing in the optimizer |
-| Data / loss | train split (416) with GT density maps (Gaussian σ=4 px @1280×720, sum = #points), `MSELoss + 1e-9·ExtraLoss` (unchanged from the original) |
-| Optimizer | Adam, batch 1, **lr 1e-8**, cosine → 0 over 20 planned epochs, seed 42, deterministic cuDNN |
-| Selection | validation MAE, strict improvement, epoch 0 (pretrained) is a candidate; early stop patience 6 |
-| Hardware | RTX 4050 Laptop 6 GB, torch 2.11.0+cu128, ~3.1 min/epoch of training + ~13 s val |
+| Item | Main run (`configs/finetune_decoder.yaml`) | Ablation (`configs/finetune_decoder_sigma4.yaml`) |
+|---|---|---|
+| GT density | one Gaussian per image, σ = 0.1 × the image's **mean nearest-neighbour distance** (paper §3.1.2 style; β=0.1 chosen by fit to the pretrained output on TRAIN images), sum = #points | fixed Gaussian σ = 4 px @1280×720, sum = #points |
+| Backbone | pretrained, `requires_grad=False`, `eval()` re-applied every epoch, SHA-256 of all tensors incl. BN running stats identical before/after (a negative control confirms the check detects BN drift) | same |
+| Decoder | original `DensityRegressor(10)` (799,469 params) initialised from `generate_density.pth`; the only parameters in the optimizer | same |
+| Loss | `MSELoss + 1e-9·ExtraLoss` (unchanged; the paper's λ is also 1e-9) | same |
+| Optimizer | Adam, batch 1, **lr 1e-8**, cosine → 0 (20 planned epochs), seed 42, deterministic cuDNN | same |
+| Selection | **validation MAE**, strict improvement, epoch 0 (pretrained) is a candidate, early stop patience 3 | patience 6 |
+| Hardware | RTX 4050 Laptop 6 GB, torch 2.11.0+cu128, ~3.5 min/epoch + ~13 s val | same |
+
+The LR was chosen on *val* from a short probe with the fixed-σ recipe (`outputs/lr_probe`, decisions D14); it was not re-tuned for the paper-style GT.
 
 ## 4. Results (split = **val**, 61 images, batch 1, 600×336 input)
 
-| Model | MAE | RMSE | mean signed error (bias) | MAPE | ms/img end-to-end | FPS | ms/img model-only (GPU-synced) | FPS |
-|---|---|---|---|---|---|---|---|---|
-| Baseline = pretrained decoder | **9.04** | **12.31** | +2.46 | 6.8 % | 130.9 | 7.64 | 120.9 | 8.27 |
-| **Fine-tuned (selected by val MAE = epoch 0)** | **9.04** | **12.31** | +2.46 | 6.8 % | 131.2 | 7.62 | 120.8 | 8.28 |
-| Fine-tuned, last epoch 6 (not selected, diagnostic) | 11.27 | 14.99 | −8.19 | 8.9 % | 131.6 | 7.60 | 121.2 | 8.25 |
+| Model | MAE | RMSE | bias (mean signed error) | MAPE | end-to-end ms/img (FPS) | model-only ms/img (FPS) |
+|---|---|---|---|---|---|---|
+| **Baseline = released pretrained decoder** | **9.04** | **12.31** | +2.46 | 6.8 % | 130.9 (7.64) | 120.9 (8.27) |
+| **Fine-tuned, main run, best epoch 2 (selected by val MAE)** | **8.76** | **12.12** | −1.62 | 6.4 % | 130.9 (7.64) | 119.8 (8.35) |
+| Ablation fixed-σ4, selected by val MAE = epoch 0 | 9.04 | 12.31 | +2.46 | 6.8 % | — (identical to baseline) | — |
+| Ablation fixed-σ4, last epoch 6 (diagnostic, not selected) | 11.27 | 14.99 | −8.19 | 8.9 % | 132.4 (7.55) | 120.4 (8.30) |
+| Paper, Tables 7/9 (val) | 9.03 | 12.09 | — | — | 16.15 FPS on RTX A5000, protocol not described | |
 
-* Selected checkpoint's tensors are bit-identical to the pretrained decoder (verified); its file differs only in serialisation. Hence identical metrics.
-* Excluding the two val images that are byte-identical to test images (471, 472; n=59): baseline MAE 8.91 / RMSE 12.28; last epoch 11.60 / 15.24.
-* Timing: 5 warm-up images excluded, 56 timed. "Model-only" starts after the image is on the GPU and still reads the 10 kernel `.npy` files from disk per image
-  (original behaviour); with kernels cached in RAM: 118.7 ms / 8.42 FPS. Timing is the same for all three rows because the architecture is identical.
-* Paper comparison **(not verified — I could not open the paper: MDPI 403, PMC bot-check)**: a search summary reports MAE 4.26 / 9.85 / 19.17 for three density
-  levels and 16.15 FPS, without hardware, split or the density-level definition. Our val MAE 9.04 (by GT-count tertile: 4.09 / 10.10 / 12.75) is in the same range,
-  but the numbers are **not comparable**: different/unknown splits and level definitions; our FPS (7.6–8.4) was measured on a laptop GPU shared with the desktop.
-  Please paste the paper's results/implementation sections to complete this comparison.
+* Excluding the two val images byte-identical to test images (471, 472; n = 59): baseline 8.91 / 12.28, main fine-tuned 8.77 / 12.22.
+* **Baseline reproduction:** paper val MAE 9.03 / RMSE 12.09 vs ours 9.04 / 12.31 (MAE within 0.01; RMSE +1.8 %). The paper's test numbers (MAE 12.07, RMSE 18.20) were **not** reproduced — test was not run.
+* Timing: 5 warm-up images excluded, 56 timed, GPU-synchronised. "Model-only" starts with the image already on the GPU and still reads the 10 kernel `.npy` files from disk per image (original behaviour); with kernels cached: ≈ 118–119 ms (8.4 FPS). Architecture is unchanged, so timing is identical across models. Our 7.6–8.4 FPS (laptop GPU shared with the display, Windows) is **not comparable** to the paper's 16.15 FPS (different GPU, undisclosed protocol).
+* Paper density levels (Table 8: 4.26 / 9.85 / 19.17) are defined in Fig. 9 (a figure I could not read), so they are not compared with our GT-count tertiles (4.09 / 10.10 / 12.75).
 
-Paired change of the last epoch vs baseline (val, n=61): ΔMAE = +2.23, bootstrap 95 % CI [−0.21, +4.56], paired sign-flip permutation p = 0.078; 23 images better, 37 worse, 1 unchanged.
-**Not statistically conclusive on 61 images**, but the direction is consistent across all six consecutive epochs (below) and the shift in bias (+2.46 → −8.19) is large.
+Paired change main fine-tuned vs baseline (val, n=61): ΔMAE −0.28 (CI95 [−1.39, +0.80], p = 0.62), ΔRMSE −0.19; 33 images better, 28 worse. **No reliable difference.**
+(Ablation last epoch vs baseline: ΔMAE +2.23, CI95 [−0.21, +4.56], p = 0.078.)
 
 ## 5. Training dynamics (val, per epoch)
 
-| epoch | 0 (pretrained) | 1 | 2 | 3 | 4 | 5 | 6 |
-|---|---|---|---|---|---|---|---|
-| val MAE | **9.04** | 9.22 | 10.11 | 10.87 | 11.14 | 11.22 | 11.27 |
-| val RMSE | 12.31 | 12.90 | 14.12 | 14.95 | 15.08 | 15.03 | 14.99 |
-| val MSE (×1e-5) | 1.792 | 1.750 | 1.727 | 1.711 | 1.701 | 1.695 | 1.689 |
-| train MSE (×1e-5) | 1.258 | 1.251 | 1.241 | 1.235 | 1.231 | 1.228 | 1.225 |
-| train MAE (running) | 16.78 | 17.38 | 18.95 | 19.89 | 20.11 | 20.19 | 20.23 |
+| epoch | 0 (pretrained) | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| **Main**: val MAE | 9.04 | 8.78 | **8.76** | 8.88 | 8.95 | 9.03 |
+| **Main**: val RMSE | 12.31 | 12.00 | 12.12 | 12.38 | 12.48 | 12.59 |
+| **Main**: val MSE (×1e-5) | 2.794 | 2.780 | 2.773 | 2.765 | 2.762 | 2.759 |
+| **Main**: train MSE (×1e-5) | – | 2.668 | 2.662 | 2.657 | 2.653 | 2.650 |
+| **Main**: train MAE (running) | – | 16.97 | 17.44 | 17.68 | 17.71 | 17.79 |
 
-Plots: `evaluation/plots/learning_curves.png`; numbers: `evaluation/plots/convergence.json`. Training stopped early after epoch 6 (no val-MAE improvement for 6 epochs).
+Ablation (fixed σ4), val MAE epochs 0–6: 9.04, 9.22, 10.11, 10.87, 11.14, 11.22, 11.27 while val MSE fell 5.7 % (`runs/sigma4_fixed/stats.txt`, `evaluation/plots/sigma4_run/learning_curves.png`). Main curves: `evaluation/plots/learning_curves.png`, numbers `evaluation/plots/convergence.json`.
 
-* **Has it converged?** The *density loss* was still decreasing slowly (val MSE −0.3 %/epoch at the end; the cosine LR had only decayed to 0.85e-8), so it had not fully converged — but the quantity we select on, **val MAE, plateaued at ≈11.2–11.3** (epochs 4–6 differ by <0.15) and never came back below 9.04.
-* **Would more training overfit?** Not in the classical sense: the val–train MSE gap *narrowed* (4.99e-6 → 4.64e-6) and the **train** count error also got worse (16.8 → 20.2). Both curves move together, so the problem is a mismatch between what the loss rewards and what we measure, not memorisation. More epochs at this LR would most likely keep lowering MSE while the count stays biased (extrapolation, not tested).
-* **Best epoch and why:** epoch 0, because it is the only epoch with the lowest val MAE (9.04); every trained epoch was worse.
-* Side finding: the pretrained decoder's **train** MAE (16.78) is *higher* than its val MAE (9.04). I did not resolve this (train images are somewhat denser — mean 170 vs 158 counts — but that does not obviously explain a ×1.9 gap). Treat as an open question for the data/EDA owner.
+* **Has it converged?** The density loss was still falling very slowly (val MSE −0.1 %/epoch at the end; LR had only decayed to 0.9e-8), but **val MAE is U-shaped**: a shallow minimum at epoch 2, then a steady climb back to the starting value (9.03 at epoch 5). Early stopping fired after 3 epochs without improvement. So it did not "converge" to something better than the start; it passed through a slightly better calibration and left it.
+* **Would more training overfit?** Not in the classical sense: the val–train MSE gap is flat (1.13e-6 → 1.08e-6) and the *train* count error also rises (16.97 → 17.79). The extra epochs keep shrinking counts beyond the calibration optimum (the bias is already −1.6 at the best epoch and the trend continues), exactly like the faster drift of the ablation. This extrapolation was not run further.
+* **Best epoch and why:** epoch 2 (val MAE 8.755) — the lowest of all epochs 0–5. Because the choice was made on the same 61 images that are used to report it, and two runs/recipes were tried, 8.76 is optimistic.
+* Side finding: the pretrained decoder's **train** MAE (16.78, measured in the ablation run) is *higher* than its val MAE (9.04). Unexplained; train images are denser (mean 170 vs 158) but that does not obviously account for a ×1.9 gap.
 
 ## 6. What changed and why (error analysis on val)
 
-**Pretrained model (Step 3).** 37 images over-counted (mean +9.5), 24 under-counted (mean −8.4); net bias +2.5 (1.6 % of the mean count 158). Pred-vs-GT slope 0.998.
-Absolute error grows with density (Spearman +0.43, p = 0.001; MAE 4.1 → 10.1 → 12.7 over low/mid/high tertiles) but relative error falls (MAPE 8.5 → 7.3 → 4.7 %; ρ = −0.27, p = 0.038) — several of the worst *relative*
-errors are sparse images (465: 40 chickens, +32 %; 473, 469, 477 each 16–18 %). Spatially, the far (top) third is over-counted (+8.1 %) and the near (bottom) third under-counted (−19.8 %).
-Brightness, contrast and sharpness show no association once density is controlled (all |partial ρ| ≤ 0.12, p > 0.35). The one robust association is with *density-map concentration*: images whose predicted map is more diffuse
-(lower mass in its brightest 2 % of pixels relative to the GT rendering) are over-counted (ρ = −0.53, partial −0.58 given GT count, p < 0.001) — consistent with the visible thin, curved "ridge" structure of the predicted maps,
-but an association, not proof of cause. See `evaluation/plots/error_overview_*`, `failure_gallery_*`.
+**Pretrained model.** 37 images over-counted (mean +9.5), 24 under-counted (mean −8.4); net bias +2.5; Pearson r = 0.99; pred-vs-GT slope 0.998.
+Absolute error grows with density (Spearman +0.43, p = 0.001; MAE 4.1 → 10.1 → 12.7 over low/mid/high tertiles); relative error falls (MAPE 8.5 → 7.3 → 4.7 %, ρ = −0.27, p = 0.038); several of the worst *relative* errors are sparse images
+(465: 40 chickens, +32 %; 473, 469, 477 at 16–18 %). The far (top) third is over-counted (+8.1 %), the near (bottom) third under-counted (−19.8 %). Brightness, contrast and sharpness show no association once density is controlled (|partial ρ| ≤ 0.12, p > 0.35).
+The one robust association is with *density-map concentration*: images whose predicted map is more diffuse (less mass in the brightest 2 % of pixels relative to the GT rendering) are over-counted (ρ = −0.53, partial −0.58, p < 0.001) — an association, not proof of cause. Figures: `evaluation/plots/error_overview_*`, `failure_gallery_*`.
 
-**Fine-tuned (last epoch).** Over/under images 37/24 → **11/50**; bias +2.46 → −8.19; mean predicted count change **−10.65** (every image's count dropped, ratio 0.915 ± 0.037). The predicted density maps
-are almost unchanged in shape (pixel correlation 0.995 with the baseline's) — the model was *rescaled down*, not made less able to localise. Consequences: images that were over-counted improved (e.g. 461, 463, 453), images that
-were already accurate got worse by ≈ the shift (34 of the 37 degraded images had baseline |error| < 10; all 23 improved images were baseline over-counts; corr(change in |error|, baseline signed error) = −0.84), under-counting became worst in the near/bottom region (−30.6 % vs −19.8 %) and in the high-density tertile (MAE 12.7 → 16.8), while the mid tertile improved slightly (10.1 → 9.7).
-A single global scale on the *baseline* would have been enough to gain at most ~0.3 MAE (best factor 0.98 → 8.78, in-sample), so the optimiser's −8.5 % shrink is far beyond a useful calibration.
+**Main fine-tuned model (epoch 2).** The predicted counts of **every** image shrank by a nearly constant factor: ratio fine-tuned/baseline = **0.972 ± 0.006**; density maps are almost identical in shape (pixel correlation 0.9992).
+Over/under-counted images 37/24 → 29/32; bias +2.46 → −1.62. By tertile: low 4.09 → 3.76, **mid 10.10 → 8.62 (baseline bias +5.0 → +1.0)**, high 12.75 → 13.64 (bias +2.0 → −4.3). By region: far +5.7 %, middle −5.7 %, near −22.9 %.
+So the gain comes from the over-counted mid-density images and is partly paid for in high-density images. The same effect is obtained *without any training* by multiplying the baseline's counts by **0.981**: val MAE 8.78 (fitted on val itself, optimistic) vs 8.755 for the fine-tuned model.
+The fine-tune therefore learned a count recalibration, not a better counting function.
 
-**Likely mechanism (inference, supported by the above but not isolated by an experiment):** the loss is per-pixel MSE on a *rendered* density map whose shape differs from what the pretrained decoder outputs (relative MSE 0.75 even for the best Gaussian recipe).
-Reducing MSE against a sharp-blob target rewards lowering diffuse/ridge mass, which lowers the *sum*, i.e. the count. The decoder's weights moved by < 2e-5 (≤ 1.5 % of mean |w|), yet the count is a sum over 201,600 pixels, so tiny weight/bias drifts matter. I could not test the alternative (the authors' true GT maps are unavailable).
+**Ablation (fixed σ4, last epoch).** Same mechanism, 3× stronger: ratio 0.915 ± 0.037, bias −8.19, over/under 11/50, pixel correlation 0.995, MAE 11.27; 34 of its 37 degraded images had baseline |error| < 10 and all 23 improved images were baseline over-counts (corr(change in |error|, baseline signed error) = −0.84).
+
+**Likely mechanism (inference, consistent with all measurements, not isolated by an experiment):** the pretrained decoder outputs thin ridge-like density maps, so per-pixel MSE against *any* rendered Gaussian target stays high (relative MSE 0.75 for the best fixed σ, 0.89 for the paper-style recipe).
+Reducing that MSE is easiest by lowering the diffuse mass, which lowers the *sum* — the count. The weights moved by < 2e-5, yet the count is a sum over 201,600 pixels, so tiny drifts matter. A sharper/larger GT mismatch (fixed σ4) drifts faster than the closer paper-style one. The authors' real GT maps were not available to test this.
 
 ## 7. Interpretation: can the original decoder adapt to Dense-Chicken with a frozen backbone?
 
-**Not with this recipe, and not measurably better than where it already is.** The released decoder is already at (or near) the optimum our data and loss can offer: continued MSE training lowered the density loss by 5.7 % on val but
-degraded the count metric the task is judged on (9.04 → 11.27). That is a legitimate **"no improvement"** result and a proper control for the enhancement branch: any decoder variant must be compared against 9.04 / 12.31 (val), and a
-variant trained with this same recipe should also expect count-bias drift unless its objective constrains the total count. Important qualifier: the GT maps are *our* approximation (σ chosen by fit to the pretrained output), not the authors'; a different GT recipe, a count-aware loss term,
-or a larger batch could change the picture — none of which was tried because the task fixes the loss and the decoder.
+**Not in a measurable way.** The released decoder is already at (or very near) the optimum this data and loss can give: continued MSE training only moves the global count scale. With the paper-style GT the best case is −0.28 MAE (−3 %), inside the sampling error and equal to a one-parameter post-hoc rescaling;
+with a fixed-σ GT it is clearly harmful. This is a valid **"no improvement"** result and the right control for the enhancement branch: a modified decoder must beat **9.04 / 12.31 (val)**, and — importantly — any gain of ≲ 0.3 MAE should be checked against a simple global rescaling before it is credited to the architecture.
+Qualifiers: GT maps are our approximation of the authors' (constants unspecified in the paper), one seed, one LR path, 61 val images.
 
 ## 8. Limitations (be honest when quoting numbers)
 
-* GT density maps are generated by us (dataset ships none); fit to the pretrained outputs is imperfect (relative MSE 0.75).
-* 61 val images → SE of val MAE ≈ ±1.0 (std of |error| / √61); two val images are duplicated in test, two val pairs are duplicated within val. Selecting on this set is noisy and slightly optimistic for any non-baseline epoch.
-* One seed, one LR path (a small LR probe on 3 passes × 60 images justified lr 1e-8); batch size 1 is inherited from the original code.
-* The paper could not be read; no paper-vs-repo comparison beyond the search-summary numbers above.
-* Timing is from a laptop GPU (shared with the display, Windows), so absolute FPS is not comparable to published values.
+* GT density maps are generated by us; the paper states the recipe only qualitatively (adaptive Gaussian window from the mean nearest-neighbour distance), so β=0.1 was fitted to the pretrained output (relative MSE 0.89; a fixed σ≈2 px fits better, 0.75). The pretrained output is not Gaussian-blob-like, so no recipe fits well.
+* 61 val images → SE of MAE ≈ 1.08; the two best-vs-baseline comparisons use the same 61 images used for selection; two recipes were tried (selection effect). Two val images are duplicated in test (471=540, 472=541) and two pairs are duplicated inside val (445=476, 448=456), although the paper says sets come from different videos.
+* One seed; LR chosen on a short probe with the *other* GT recipe; batch size 1 inherited from the original code.
+* The annotation file used has 28 more train points than the paper's Table 1 (70,805 vs 70,777; rebuilt polygons) — val/test are identical to the paper's counts.
+* The released kernel code produces only 3 distinct kernel sizes per feature map although the paper describes 5 scales (0.8, 0.9, 1.0, 1.1, 1.2): `_08 == _09` and `_11 == _12` after floor/ceil rounding. The checkpoint was evaluated with these same files.
+* Timing is from a laptop GPU shared with the desktop (Windows), so absolute FPS is not comparable to the paper's.
 
 ## 9. Acceptance checklist
 
 | Criterion | Status | Evidence |
 |---|---|---|
-| Baseline uses the correct checkpoint | ✅ | hashes `2bce107f…`/`304bd5b4…` = those audited in Step 1; `metrics_baseline.json → provenance` |
-| Split stated everywhere | ✅ | every table/JSON carries `split: val` |
-| Timing reported | ✅ | §4; GPU, batch 1, 600×336, 5 warm-ups excluded, 3 definitions |
-| Fine-tune starts from the right backbone + decoder | ✅ | `train.py` loads both, epoch-0 val MAE 9.0396 = baseline exactly; `run_info.json` |
-| Backbone frozen / decoder updated | ✅ | 0/161 backbone params with grad; 10/10 decoder params with finite non-zero grad; backbone hash identical after training; decoder hash changed |
-| Test not used for selection | ✅ | `eval_split=val`; `train.py` refuses `test`; test split never evaluated |
-| `fine_tune_density.pth` loads in the eval pipeline | ✅ | `eval_baseline.py` (and `test.py` for a probe checkpoint) reproduce 9.04 / 12.31; changed decoders also round-trip (probe: 8.95 vs 8.9496 logged) |
-| Metrics, logs, config, visualisations present | ✅ | `stats.txt`, `run_info.json`, `config.yaml`, `evaluation/{metrics.json, per_image_errors*.csv, plots/, visualizations/}` |
-| Fixed seed | ✅ | seed 42, cuDNN deterministic |
-| Test-set result for the final report | ⏸ not done | waiting for the protocol confirmed with Quân |
+| Baseline uses the correct checkpoint | ✅ | hashes = Step-1 audit; reproduces paper val 9.03/12.09 within 0.01 MAE |
+| Split stated everywhere | ✅ | `split: val` in every table/JSON |
+| Timing reported | ✅ | §4: GPU, batch 1, 600×336, 5 warm-ups excluded, three definitions |
+| Fine-tune starts from the right backbone + decoder | ✅ | epoch-0 val MAE 9.0396 = baseline exactly; `run_info.json` |
+| Backbone frozen / decoder updated | ✅ | 0/161 backbone params with grad; 10/10 decoder params with finite non-zero grad; backbone hash unchanged; decoder hash changed |
+| Test not used for selection | ✅ | `eval_split=val`; `train.py` refuses `test`; test never evaluated |
+| `fine_tune_density.pth` loads in the eval pipeline | ✅ | `eval_baseline.py` **and the official `test.py`** give 8.76 / 12.12 |
+| Metrics, logs, config, visualisations present | ✅ | `stats.txt`, `train_log.txt`, `run_info.json`, `config.yaml`, `evaluation/{metrics.json, per_image_errors*.csv, plots/, visualizations/}` |
+| Fixed seed | ✅ | 42, cuDNN deterministic |
+| Test-set result for the final report | ⏸ not done | protocol with Quân not confirmed |
+| Paper comparison | ✅ (val) / ⏸ (test, FPS, density levels) | §4 |
 
 ## 10. Hand-off to Quân
 
-* Checkpoints: `outputs/fine_tune/fine_tune_density.pth` (**decoder state_dict only**; tensors identical to the pretrained decoder; file sha256 `be0bd6f79851a876…`) — load with
-  `regressor = DensityRegressor(10, pool='mean'); regressor.load_state_dict(torch.load(path, map_location='cpu'))` and pair it with `result/backbone.pth` (full pickled `Resnet50FPN`; needs `model.py` importable and `weights_only=False`).
-  `outputs/fine_tune/last_decoder.pth` (sha `cdbf361419cd5b72…`) is the epoch-6 diagnostic, not a selected model. `*.pth` are gitignored — share them as files.
-* Config: `outputs/fine_tune/config.yaml` (resolved, reloadable) and `configs/finetune_decoder.yaml`; evaluation configs `configs/baseline_eval.yaml`, `configs/finetuned_eval.yaml`.
-* Split: `Train_Test_Val_chicken.json` (416 / 61 / 123, sha `5d9c50ac…`); annotation file `chicken_annocation.json` (sha `f6086f5d…`; val/test identical to the original, train has +28 points in 19 images).
-* Protocol used: batch 1, resize to 600×336 (max side 600, multiples of 8), count = sum of the density map vs number of points, MAE/RMSE over images, 5 warm-up images excluded from timing.
-* For the final test number: `eval_baseline.py` refuses `test` unless `eval_baseline.allow_test: true`; run it **once** for each model with the agreed protocol. Because the selected checkpoint equals the pretrained decoder, its test result would equal the baseline's.
-* Open protocol questions for Quân: (a) report val on 61 or 59 images (471/472 duplicated in test)? (b) report test with and without duplicate pairs 518=532, 537=547? (c) which annotation version?
+* **Checkpoints** (`*.pth` are gitignored — share as files): `outputs/fine_tune/fine_tune_density.pth` = decoder `state_dict` **only** (main run, epoch 2; file sha256 `c4ac0d92c0e764fc…`); load with
+  `r = DensityRegressor(10, pool='mean'); r.load_state_dict(torch.load(p, map_location='cpu'))` and pair with `result/backbone.pth` (full pickled `Resnet50FPN`: `model.py` must be importable, `weights_only=False`).
+  `outputs/fine_tune/last_decoder.pth` is epoch 5 of the same run (not selected). The ablation's checkpoints are under `outputs/fine_tune/runs/sigma4_fixed/` (its "selected" file equals the pretrained decoder).
+* **Config:** `outputs/fine_tune/config.yaml` (resolved, reloadable; its `output_dir` still says `./outputs/fine_tune_gt_imgnn` because the run was launched before the folders were merged) and `configs/finetune_decoder.yaml`.
+* **Split / data:** `Train_Test_Val_chicken.json` (416 / 61 / 123, sha `5d9c50ac…`); annotation `chicken_annocation.json` (sha `f6086f5d…`). Decision recorded: report val on the official **61** images.
+* **Protocol:** batch 1, resize so the long side is 600 (multiples of 8; 1280×720 → 600×336), count = sum of the density map, MAE/RMSE over images, 5 warm-up images excluded from timing.
+* **Final test number:** `eval_baseline.py` refuses `test` unless `eval_baseline.allow_test: true`. Evaluate each model **once**. Open items for Quân: (a) which models go to test (baseline and the epoch-2 checkpoint; the latter is optimistic on val); (b) report test with/without duplicate pairs 518=532, 537=547 (and 471/472↔540/541 for val).
 
 ## 11. Draft report paragraphs
 
-**Baseline reproduction.** We evaluated the released Dense-Chicken checkpoint (ResNet50-FPN backbone and density regressor) on the validation split of 61 images (batch size 1, input 600×336). The predicted count is the sum of the density map. It reaches
-MAE 9.04 and RMSE 12.31 (MAPE 6.8 %); excluding the two validation images that also appear in the test set the values are 8.91 and 12.28. Inference takes 131 ms/image end to end (7.6 FPS) and 121 ms/image for the network alone (8.3 FPS) on an RTX 4050 Laptop GPU,
-after discarding five warm-up images. These numbers could not be compared quantitatively with the original paper because its split and density-level definitions were not accessible to us.
+**Baseline reproduction.** We evaluated the released Dense-Chicken checkpoint (ResNet50-FPN backbone and density regressor) on the 61-image validation split (batch size 1, input 600×336); the count is the sum of the predicted density map. It reaches MAE 9.04 and RMSE 12.31 (MAPE 6.8 %),
+in line with the published validation values (MAE 9.03, RMSE 12.09). Inference takes 131 ms per image end to end (7.6 FPS) and 121 ms for the network alone (8.3 FPS) on an RTX 4050 Laptop GPU after discarding five warm-up images; this is not comparable to the paper's 16.15 FPS, which was obtained on a different GPU with an unspecified protocol.
 
-**Fine-tuning setup.** To isolate the effect of training the decoder, we kept the pretrained backbone frozen (no gradients, BatchNorm in evaluation mode, weights and running statistics verified identical before and after training) and fine-tuned only the original
-`DensityRegressor`, initialised from the released weights. Because the dataset provides no ground-truth density maps, we rendered them from the point annotations with a fixed Gaussian (σ = 4 px at 1280×720), choosing σ by its fit to the pretrained decoder's output on training images.
+**Fine-tuning setup.** To isolate the effect of training the decoder, we froze the pretrained backbone (no gradients, BatchNorm in evaluation mode, weights and running statistics verified identical before and after training) and fine-tuned only the original `DensityRegressor`, initialised from the released weights.
+As the dataset ships no ground-truth density maps, we rendered them from the point annotations following the paper's description (a Gaussian whose size is set by the image's mean nearest-neighbour distance, scaled by β = 0.1, chosen by its fit to the pretrained decoder's output on training images); a fixed-σ recipe was run as an ablation.
 
-**Training configuration.** Adam, batch size 1, learning rate 1e-8 with cosine decay (selected from {1e-5, 1e-6, 1e-7, 1e-8} by validation MAE in a short probe), MSE density loss as in the original code, seed 42. The checkpoint was chosen by validation MAE, with the pretrained weights as epoch 0, and
-the test split was not used. Training was stopped after six epochs without improvement.
+**Training configuration.** Adam, batch size 1, learning rate 1e-8 with cosine decay (picked from {1e-5, …, 1e-8} by validation MAE in a short probe), the original MSE density loss, seed 42; the checkpoint was selected by validation MAE with the pretrained weights as epoch 0, and the test split was not used. Training stopped after three epochs without improvement.
 
-**Results and prediction analysis.** Fine-tuning did not improve validation counting accuracy: validation MAE rose from 9.04 (pretrained, the selected model) to 11.27 after six epochs, although the validation density loss fell by 5.7 %. The change was a near-uniform 8.5 % reduction of the predicted counts (bias +2.5 → −8.2)
-with almost unchanged density-map shapes. Overall the pretrained model is accurate (Pearson r = 0.99) with errors that grow with density in absolute terms (MAE 4.1, 10.1 and 12.7 for low, medium and high-density tertiles) but shrink in relative terms; it over-counts the far, small, densely packed chickens and under-counts the near ones,
-and no association with brightness, contrast or sharpness was found once density was controlled. We conclude that a plain MSE fine-tune of the original decoder on this data offers no benefit and slightly biases the counts, which makes the pretrained model (MAE 9.04, RMSE 12.31 on validation) the reference baseline for the decoder-enhancement study.
+**Results and prediction analysis.** Fine-tuning did not yield a reliable improvement: the best validation MAE was 8.76 versus 9.04 for the pretrained decoder (paired bootstrap 95 % CI [−1.39, +0.80]; p = 0.62), and it returned to 9.03 within three further epochs.
+The change was a uniform 2.8 % reduction of all predicted counts with unchanged density-map shapes (pixel correlation 0.999); multiplying the baseline's counts by 0.981 gives the same MAE (8.78). With a fixed-σ ground truth the same procedure shrank counts by 8.5 % and raised validation MAE to 11.27, showing that density-MSE fine-tuning is sensitive to how the target maps are rendered.
+The pretrained model is accurate (Pearson r = 0.99), its absolute error grows with density (MAE 4.1, 10.1, 12.7 across tertiles) while its relative error falls; it over-counts the far, densely packed chickens and under-counts the near ones, and no dependence on brightness, contrast or sharpness was found once density was controlled.
+We conclude that a plain MSE fine-tune of the original decoder on Dense-Chicken offers no benefit beyond a global count recalibration, so the pretrained model (val MAE 9.04, RMSE 12.31) is the reference for the decoder-enhancement study.

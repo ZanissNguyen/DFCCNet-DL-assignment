@@ -1,0 +1,31 @@
+{
+ "epochs_run": 5,
+ "pretrained_epoch0": {
+  "val_mae": 9.039600684994557,
+  "val_rmse": 12.307807001169795,
+  "val_mse": 2.7944657650088452e-05,
+  "train_mae": NaN,
+  "train_rmse": NaN,
+  "train_mse": NaN
+ },
+ "best_val_epoch": 2,
+ "best_val_mae": 8.755025894915471,
+ "val_mae_change_vs_pretrained_at_best": -0.2845747900790858,
+ "val_mae_sampling_error_note": "61 val images -> SE(MAE) ~ 1.08",
+ "tail_window_epochs": 5,
+ "val_mae_tail": {
+  "mean": 8.880042629554623,
+  "std": 0.10291398438954044,
+  "slope_per_epoch": 0.06927375793457
+ },
+ "val_mse_tail_slope_per_epoch": -5.410620584281438e-08,
+ "train_mse_tail_slope_per_epoch": -4.3398220921192396e-08,
+ "train_mse_first_to_last_epoch_pct": -0.6546898471378394,
+ "val_mse_epoch0_to_last_pct": -1.2754154666287416,
+ "val_mae_last_minus_best": 0.274808789862961,
+ "gap_val_minus_train_mse": {
+  "epoch1": 1.1263139143196745e-06,
+  "last": 1.0846334600661859e-06
+ },
+ "stats_file": "./outputs/fine_tune\\stats.txt"
+}

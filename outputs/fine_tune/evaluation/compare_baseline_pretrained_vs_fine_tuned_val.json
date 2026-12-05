@@ -1,0 +1,130 @@
+{
+  "split": "val",
+  "n_images": 61,
+  "baseline_pretrained": {
+    "MAE": 9.039599999999997,
+    "RMSE": 12.307804346982712,
+    "bias": 2.45972131147541,
+    "MAPE_pct": 6.800085930979252
+  },
+  "fine_tuned": {
+    "MAE": 8.75502786885246,
+    "RMSE": 12.118842031674832,
+    "bias": -1.6222213114754094,
+    "MAPE_pct": 6.406215273999538
+  },
+  "delta_MAE_b_minus_a": -0.28457213114753843,
+  "delta_MAE_ci95_bootstrap": [
+    -1.3867128688524584,
+    0.8014111885245888
+  ],
+  "delta_MAE_perm_p": 0.62245,
+  "delta_RMSE_b_minus_a": -0.18896231530787944,
+  "images_improved(|err| down > 0.25)": 33,
+  "images_worse(|err| up > 0.25)": 28,
+  "images_unchanged": 0,
+  "over_counting_images": {
+    "baseline_pretrained": 37,
+    "fine_tuned": 29
+  },
+  "under_counting_images": {
+    "baseline_pretrained": 24,
+    "fine_tuned": 32
+  },
+  "mean_pred_count_change": -4.08194262295082,
+  "max_abs_pred_count_change": 7.940300000000036,
+  "largest_improvements": [
+    [
+      "441.jpg",
+      -7.94
+    ],
+    [
+      "453.jpg",
+      -7.55
+    ],
+    [
+      "461.jpg",
+      -6.65
+    ],
+    [
+      "442.jpg",
+      -6.48
+    ],
+    [
+      "440.jpg",
+      -5.88
+    ]
+  ],
+  "largest_degradations": [
+    [
+      "446.jpg",
+      7.74
+    ],
+    [
+      "432.jpg",
+      7.49
+    ],
+    [
+      "433.jpg",
+      7.23
+    ],
+    [
+      "437.jpg",
+      6.59
+    ],
+    [
+      "447.jpg",
+      6.48
+    ]
+  ],
+  "by_density_tertile": [
+    {
+      "tertile": "low",
+      "n": 20,
+      "baseline_pretrained": {
+        "MAE": 4.087824999999999,
+        "RMSE": 5.16536181951468,
+        "bias": 0.39643500000000015,
+        "MAPE_pct": 8.509418156471451
+      },
+      "fine_tuned": {
+        "MAE": 3.762185000000001,
+        "RMSE": 5.212612247664314,
+        "bias": -1.5025149999999996,
+        "MAPE_pct": 7.991068499001506
+      }
+    },
+    {
+      "tertile": "mid",
+      "n": 20,
+      "baseline_pretrained": {
+        "MAE": 10.100695,
+        "RMSE": 12.440080249640674,
+        "bias": 5.029225000000001,
+        "MAPE_pct": 7.347388513463775
+      },
+      "fine_tuned": {
+        "MAE": 8.621575,
+        "RMSE": 11.144079208732318,
+        "bias": 1.0310150000000022,
+        "MAPE_pct": 6.326813180861944
+      }
+    },
+    {
+      "tertile": "high",
+      "n": 21,
+      "baseline_pretrained": {
+        "MAE": 12.74500952380952,
+        "RMSE": 16.346943403788572,
+        "bias": 1.9776095238095248,
+        "MAPE_pct": 4.650909923382374
+      },
+      "fine_tuned": {
+        "MAE": 13.63721428571429,
+        "RMSE": 16.806475093461536,
+        "bias": -4.26311904761905,
+        "MAPE_pct": 4.972452291271563
+      }
+    }
+  ]
+}

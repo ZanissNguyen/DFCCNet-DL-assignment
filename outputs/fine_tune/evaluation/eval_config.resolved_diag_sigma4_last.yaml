@@ -1,0 +1,19 @@
+common:
+  data_path: ./chicken/
+  images_dir: images
+  anno_file: chicken_annocation.json
+  split_file: Train_Test_Val_chicken.json
+  density_dir: annocation
+  conv_dir: ./chicken/conv
+  gpu: 0
+eval_baseline:
+  model_name: sigma4_last_epoch6
+  split: val
+  allow_test: false
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./outputs/fine_tune/runs/sigma4_fixed/last_decoder.pth
+  output_dir: ./outputs/fine_tune/evaluation
+  file_suffix: _diag_sigma4_last
+  warmup: 5
+  n_vis: 10
+  vis_sigma: 2.0

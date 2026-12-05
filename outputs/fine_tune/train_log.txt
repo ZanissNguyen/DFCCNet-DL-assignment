@@ -1,0 +1,30 @@
+[init] backbone pretrained <- ./result/backbone.pth
+[init] decoder pretrained <- ./result/generate_density.pth
+[freeze] ResNet50-FPN frozen (25,557,032 weights) -> only DensityRegressor is trained
+[optim] optimizer holds 799,469 weights (decoder only); optimizer0 = None (frozen)
+[config] <Section E:\HK 261\Deep Learning\DFCCNet-DL-assignment\configs\finetune_decoder_imgnn.yaml: data_path, images_dir, anno_file, split_file, density_dir, conv_dir, gpu, output_dir, eval_split, epochs, learning_rate, extra_loss_weight, freeze_backbone, save_backbone, init_backbone_ckpt, init_regressor_ckpt, step_size, step_gamma, seed, deterministic, scheduler, cosine_eta_min, eval_before_tra
+Evaluation on val data
+On val data, MAE:   9.04, RMSE:  12.31, MSE loss: 2.7944657650088452e-05
+[epoch 0] checkpoint as loaded: val MAE 9.040 RMSE 12.308
+Training on chicken train set data
+Evaluation on val data
+On val data, MAE:   8.78, RMSE:  12.00, MSE loss: 2.7804587567575777e-05
+Epoch 1/20  loss 2.668e-05 (mse 2.668e-05)  train MAE 16.965 RMSE 24.363 | val loss 2.780e-05 MAE 8.783 RMSE 12.002 | lr 1.00e-08 | best val MAE 8.783 @ epoch 1 | 210s
+Training on chicken train set data
+Evaluation on val data
+On val data, MAE:   8.76, RMSE:  12.12, MSE loss: 2.7726615572929837e-05
+Epoch 2/20  loss 2.662e-05 (mse 2.662e-05)  train MAE 17.437 RMSE 25.684 | val loss 2.773e-05 MAE 8.755 RMSE 12.119 | lr 9.94e-09 | best val MAE 8.755 @ epoch 2 | 202s
+Training on chicken train set data
+Evaluation on val data
+On val data, MAE:   8.88, RMSE:  12.38, MSE loss: 2.7652804533317976e-05
+Epoch 3/20  loss 2.657e-05 (mse 2.657e-05)  train MAE 17.678 RMSE 26.171 | val loss 2.765e-05 MAE 8.879 RMSE 12.376 | lr 9.76e-09 | best val MAE 8.755 @ epoch 2 | 208s
+Training on chicken train set data
+Evaluation on val data
+On val data, MAE:   8.95, RMSE:  12.48, MSE loss: 2.7618234321007698e-05
+Epoch 4/20  loss 2.653e-05 (mse 2.653e-05)  train MAE 17.708 RMSE 26.292 | val loss 2.762e-05 MAE 8.954 RMSE 12.481 | lr 9.46e-09 | best val MAE 8.755 @ epoch 2 | 209s
+Training on chicken train set data
+Evaluation on val data
+On val data, MAE:   9.03, RMSE:  12.59, MSE loss: 2.7588247164322772e-05
+Epoch 5/20  loss 2.650e-05 (mse 2.650e-05)  train MAE 17.792 RMSE 26.406 | val loss 2.759e-05 MAE 9.030 RMSE 12.588 | lr 9.05e-09 | best val MAE 8.755 @ epoch 2 | 209s
+[early stop] no val MAE improvement for 3 epochs
+[done] best val MAE 8.755 (epoch 2); run_info.json written; backbone_unchanged=True

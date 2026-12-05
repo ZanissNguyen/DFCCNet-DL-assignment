@@ -58,7 +58,7 @@ only where the visualisation also supports them; otherwise "unclear".
 
 ## D. Ground-truth density maps and fine-tune design (Step 4)
 
-**D11. GT density = fixed isotropic Gaussian, σ = 4.0 px at the original 1280×720 resolution (≈1.9 px at network resolution), re-normalised so sum = #points. Generated for train and val only.**
+**D11. [Superseded for the MAIN run by D24; kept as the ABLATION recipe] GT density = fixed isotropic Gaussian, σ = 4.0 px at the original 1280×720 resolution (≈1.9 px at network resolution), re-normalised so sum = #points. Generated for train and val only.**
 Why: the dataset ships no maps and the paper could not be read (MDPI 403, PMC bot-check). `probe_gt_density.py` compared candidate recipes against the
 pretrained decoder's own output on 40 *train* images (val/test untouched): fixed σ≈2 px at network resolution had the lowest relative MSE (0.75) vs
 adaptive-kernel (≥1.07) and box-size kernels (≥1.16). σ=4 at original resolution is the same value the teammates' fallback notebook used and sits
@@ -85,7 +85,7 @@ Higher LRs either degrade the count steadily while val MSE falls (1e-7) or are e
 weight by ≈lr per step regardless of gradient size. Only 1e-8 never got worse. Cosine instead of the original StepLR(20, 0.9) because with ≤20
 epochs StepLR would never decay. 20 epochs ≈ 70 min at ~3.5 min/epoch on the RTX 4050; more was not affordable and the probe shows no sign that longer helps.
 Rejected: 1e-5/1e-6 (unstable), freezing nothing (task says decoder-only), larger batch (would need changing the decoder's batching code path — out of scope).
-Caveat: the LR probe used only one seed and 61 val images (SE of val MAE ≈ ±1), so the LR choice is a defensible heuristic, not a tuned optimum.
+Caveat: the LR probe used the fixed-σ GT recipe only (it was not repeated for the paper-style GT), only one seed and 61 val images (SE of val MAE ≈ ±1), so the LR choice is a defensible heuristic, not a tuned optimum.
 
 **D15. Sanity checks for Step 4 are built into `train.py` and run on every run (not just a one-off script).**
 Evidence written to `run_info.json → sanity`. A negative control (backbone with `requires_grad=False` but left in `train()` mode) changes the hash,
@@ -99,13 +99,13 @@ This is also how the generalisation-gap baseline is obtained: pretrained train M
 
 ## E. Full run and its evaluation (Steps 5–6)
 
-**D17. Did not "fix" the negative result by tuning further; reported it.**
+**D17. [Applies to the fixed-σ ablation run; see D24 for the main run] Did not "fix" the negative result by tuning further; reported it.**
 The run stopped after 6 of 20 epochs (patience 6): val MAE rose monotonically 9.04 → 11.27 while val/train MSE fell. The best-by-val checkpoint is epoch 0, i.e. the
 pretrained decoder, so `fine_tune_density.pth` is tensor-identical to `result/generate_density.pth` (file bytes differ only in serialisation).
 Why I stopped there: the task defines the loss and forbids changing the decoder; changing the GT recipe, loss or batching would answer a different question and each
 extra run costs ~20 min. "No improvement" is an explicitly acceptable outcome. Rejected: re-running with other LRs/seeds until something beats 9.04 on val (would be selection on 61 noisy images).
 
-**D18. Also evaluated the last epoch (6) as a clearly-labelled diagnostic, never as the "fine-tuned model".**
+**D18. [Ablation run] Also evaluated the last epoch (6) as a clearly-labelled diagnostic, never as the "fine-tuned model".**
 Why: comparing the selected checkpoint with the baseline is a tautology (identical), which would hide *what* training did. The last-epoch model (`last_decoder.pth`, saved because `save_last: true`)
 shows the failure mode (global −8.5 % count shrink, density shapes unchanged: pixel correlation 0.995). Its numbers are reported as "diagnostic, not selected" everywhere.
 
@@ -120,33 +120,65 @@ Added `showimg/` (output of the official `test.py`) to `.gitignore`. Updated `MA
 
 **D22. (User decision, after the run) Report validation on the official 61 images.** The 59-image figure (excluding the cross-split duplicates 471/472) stays only as a supplementary line in `metrics.json`; headline numbers are the 61-image ones (baseline MAE 9.04 / RMSE 12.31). Test-set handling of duplicate pairs is still open.
 
+
+**D23. Read the paper (PDF supplied by the user) and used it to check, not to tune.**
+Facts taken: Tables 7/9 give val MAE 9.03 / RMSE 12.09 (ours 9.04 / 12.31 → reproduction confirmed); λ = 1e-9 = our `extra_loss_weight`; GT maps are "Gaussian smoothing with an adaptive size window" from the average nearest-neighbour distance (constants not given);
+Table 1 train count 70,777 (our file 70,805); LR/epochs/batch/optimizer, FPS protocol and the density-level definitions (Fig. 9) are **not** stated. Test numbers (12.07 / 18.20) are quoted from the paper only; we did not reproduce them.
+
+**D24. Re-probed GT recipes following the paper and promoted the paper-style recipe to the MAIN run (fixed σ4 became the ablation).**
+Why: my first recipe was chosen without the paper; the paper describes a per-image nearest-neighbour-based Gaussian. The re-probe (train images only) found no recipe that fits the pretrained output well (paper-style β=0.1: relative MSE 0.89; fixed σ≈2 px: 0.75), so I ran paper-style β=0.1 as a *robustness check* with otherwise identical settings (lr 1e-8, patience 3).
+Honest note: I made it the main run after seeing that it behaved better (val MAE 8.76 vs the ablation's 11.27). The justification is fidelity to the paper (decided on method grounds), but the order of events must be known when reading the result. Both runs are reported side by side; the conclusion ("no reliable improvement") holds for both.
+Rejected: tuning β on val (many tries on 61 images → selection bias); mixing GT recipes.
+
+**D25. The deliverable checkpoint is the main run's best epoch (2) by validation MAE; its 0.28 gain is explicitly reported as not significant.**
+Paired bootstrap CI95 [−1.39, +0.80], permutation p = 0.62; the same MAE (8.78) is obtained by multiplying the baseline's counts by 0.981 (fit on val). Selection used the same 61 images that report it and two recipes were tried, so 8.76 is optimistic. I therefore did **not** present it as an improvement; it is a calibration-level change.
+For the hand-off to Quân both the pretrained and the epoch-2 decoder are candidates for the one-shot test evaluation.
+
+**D26. Re-organised outputs after the second run and regenerated every evaluation artefact with the final naming.**
+Main run files now live in `outputs/fine_tune/`; the fixed-σ ablation moved to `outputs/fine_tune/runs/sigma4_fixed/`. Configs: `finetune_decoder.yaml` = main (paper-style GT), `finetune_decoder_sigma4.yaml` = ablation; `finetuned_eval.yaml` (main) and `diag_sigma4_eval.yaml` (ablation last epoch).
+Known wart: the saved `config.yaml` of each run still records the `output_dir` it was launched with (`./outputs/fine_tune_gt_imgnn`, and `./outputs/fine_tune` for the ablation), because I moved folders after the runs; I did not edit these "exact" files. The old, now-misleading comparison files were deleted and regenerated.
+Also added `probe_gt_density` variants, `generate_density.py` recipes (`fixed`, `img_nn`), and installed `pypdf` into `.venv` to read the PDF (text was extracted to a temp folder that was deleted).
+
+**D27. Wording discipline for claims.** "Improvement" is not claimed anywhere; "calibration", "not significant", "optimistic (selected on val)" are. The mechanism (MSE rewards lowering diffuse mass) stays labelled as inference.
+
 ## F. Deviations from the step prompts (and why)
 
 | Prompt asked | What I did | Why |
 |---|---|---|
 | Step 2: "prefer YAML edits over code edits" | No change to `test.py`; added new scripts + YAML | `test.py` cannot produce CSV/density panels/warm-up-free timing |
-| Step 2: paper/original-repo comparison | Only search-summary numbers, flagged unverified | MDPI 403, PMC bot-check; will not guess |
+| Step 2: paper/original-repo comparison | Done on val from the supplied PDF (9.03/12.09 vs 9.04/12.31); test/FPS/density-level not comparable | paper gives no FPS protocol; Fig. 9 unreadable |
 | Step 2 viz: "GT density" panel | Gaussian rendering of the points, labelled display-only | dataset has no GT maps |
 | Step 4: LR "much lower than original" | 1e-8 (1000× lower) | LR probe: only 1e-8 did not degrade val MAE |
 | Step 4: "Don't start the full run until I confirm" / Step 6: test only if protocol confirmed | The user's later message delegated the decisions and told me to continue all steps, so I started the run; **test still untouched** | delegation covers design choices; it does not cover spending the one-shot test split |
-| Step 5: best checkpoint = fine-tuned | Best = epoch 0 = pretrained weights | honest outcome of selection by val MAE |
+| Step 5: best checkpoint = fine-tuned | Main run best = epoch 2 (val MAE 8.76; ablation best = epoch 0 = pretrained) | selection by val MAE; reported as not significant |
 | Step 6: "evaluate baseline and fine-tuned on test if confirmed" | Not done | protocol not confirmed with Quân |
 | Step 3: link to Đ Phát's EDA stats | Not possible | no EDA stats were provided |
 
 ## G. Tổng hợp (tiếng Việt)
 
 **Câu hỏi:** đóng băng backbone, fine-tune riêng decoder gốc trên Dense-Chicken có cải thiện so với checkpoint pretrained không?
-**Kết luận: không.** Checkpoint tốt nhất theo val MAE là epoch 0 (chính decoder pretrained: MAE 9,04, RMSE 12,31 trên **val**, 61 ảnh). Huấn luyện thêm 6 epoch (LR 1e-8) làm val MAE tăng đơn điệu lên 11,27
-dù loss mật độ giảm 5,7%. Bản đồ mật độ gần như giữ nguyên hình dạng (tương quan 0,995) nhưng tổng đếm bị co lại ~8,5%, độ lệch +2,46 → −8,19. Mô hình được xem là "fine-tuned" cuối cùng
-= mô hình pretrained, nên đây là đối chứng (control) đúng nghĩa cho nhánh cải tiến decoder: mọi biến thể phải được so với 9,04 / 12,31 (val).
+**Kết luận: không có cải thiện đáng tin cậy.** Mọi số dưới đây là trên **val (61 ảnh)**; test chưa dùng.
 
-**Những quyết định chính (chi tiết ở các mục A–F):**
-1. Tạo venv CUDA riêng trên ổ E: (ổ C: đã đầy), không đụng Python toàn cục và không xóa cache của bạn (D1).
-2. Không chạm tập **test** ở bất kỳ bước nào, kể cả sau khi được ủy quyền tự quyết (D7) — vì chưa chốt giao thức với Quân và test chỉ dùng được một lần.
-3. Viết script mới thay vì sửa `test.py`/`model.py`/`utils.py` (D5); `train.py` chỉ được mở rộng (seed, chặn chọn mô hình bằng test, đánh giá epoch 0, kiểm tra băm backbone, early stopping), mặc định giữ hành vi cũ (D13).
-4. Dataset không có GT density → tự sinh Gaussian σ=4 px (1280×720), chọn σ bằng cách khớp với đầu ra của decoder pretrained **chỉ trên ảnh train** (D11). Đây là điểm yếu lớn nhất của thí nghiệm: GT này chỉ xấp xỉ GT của tác giả.
-5. LR 1e-8 chọn từ thử nghiệm ngắn trên val; các LR ≥1e-7 làm đếm sai đi hoặc dao động mạnh (D14).
-6. Báo cáo kết quả âm một cách trung thực, không chạy lại nhiều lần để tìm kết quả đẹp (D17); thêm bản epoch 6 làm chẩn đoán có gắn nhãn rõ (D18); không tuyên bố ý nghĩa thống kê khi p = 0,078 (D19).
-7. Số liệu bài báo không kiểm chứng được (MDPI 403, PMC chặn bot) → ghi rõ "chưa xác minh".
+| | MAE | RMSE | độ lệch |
+|---|---|---|---|
+| Baseline pretrained (bài báo: 9,03 / 12,09) | 9,04 | 12,31 | +2,46 |
+| Fine-tune chính (GT kiểu bài báo), epoch 2 | 8,76 | 12,12 | −1,62 |
+| Đối chứng GT σ=4 cố định, epoch 6 | 11,27 | 14,99 | −8,19 |
 
-**Cần bạn xử lý tiếp:** (a) chốt giao thức test với Quân (61 hay 59 ảnh val; xử lý ảnh trùng 471/472↔540/541, 518=532, 537=547); (b) dán phần phương pháp/kết quả của bài báo để hoàn tất so sánh; (c) hỏi tác giả/nhóm có GT density gốc không — đây là cách chắc chắn nhất để kiểm tra giả thuyết về cơ chế; (d) nếu có thống kê EDA của Đ Phát, gửi để nối với phân tích lỗi; (e) nhánh `fine-tune` mới ở máy bạn, chưa push.
+- Mức giảm 0,28 của run chính nằm trong sai số lấy mẫu (SE ≈ 1,08; CI95 [−1,39; +0,80], p = 0,62) và **bằng** việc nhân đếm của baseline với 0,981 (MAE 8,78): decoder chỉ học cách co đều số đếm ~2,8%, hình dạng bản đồ mật độ gần như không đổi (tương quan 0,999).
+- Với GT σ=4 cố định, cùng quy trình làm số đếm co 8,5% và MAE xấu đi: độ lớn của sự trôi phụ thuộc cách sinh GT, còn việc "không có cải thiện thật" thì không.
+- Quá khớp? Không theo nghĩa thông thường: chênh lệch val–train phẳng, lỗi đếm trên train cũng không giảm. Hội tụ? Loss vẫn giảm chậm nhưng val MAE hình chữ U (cực tiểu ở epoch 2 rồi quay về 9,03 ở epoch 5).
+- Vai trò: đây là đối chứng cho nhánh cải tiến decoder. Biến thể nào chỉ tốt hơn ≲ 0,3 MAE cần so với phép nhân hệ số toàn cục trước khi gán công cho kiến trúc.
+
+**Những quyết định chính (chi tiết ở mục A–F):**
+1. Tạo venv CUDA riêng trên ổ E: (ổ C: đã đầy); không đụng Python toàn cục, không xóa cache của bạn (D1).
+2. Không chạm tập **test** ở bất kỳ bước nào, kể cả sau khi được ủy quyền tự quyết (D7).
+3. Viết script mới thay vì sửa `test.py`/`model.py`/`utils.py`; `train.py` chỉ mở rộng (seed, chặn chọn mô hình bằng test, đánh giá epoch 0, kiểm tra băm backbone, early stopping), mặc định giữ hành vi cũ (D5, D13).
+4. Dataset không có GT density → tự sinh. Ban đầu dùng Gaussian σ=4 cố định; sau khi đọc bài báo, chuyển sang công thức kiểu bài báo (σ theo khoảng cách láng giềng gần nhất trung bình của từng ảnh, β=0,1) làm run chính và giữ σ=4 làm đối chứng (D11, D24). Tôi ghi rõ rằng quyết định này được đưa ra sau khi thấy run kia xấu hơn.
+5. LR 1e-8 chọn từ thử nghiệm ngắn trên val với GT σ=4 (không chọn lại cho GT mới) (D14).
+6. Báo cáo trung thực: không tuyên bố "cải thiện"; ghi rõ checkpoint được chọn trên chính val nên lạc quan (D25, D27).
+7. Đọc bài báo (bạn cung cấp PDF): baseline khớp (9,04 vs 9,03). Không có LR/epoch/batch, giao thức FPS, hay định nghĩa mức mật độ (Hình 9) → không so được các mục đó (D23).
+
+**Phát hiện cần nói với nhóm:** (a) ảnh trùng hệt giữa val và test (471=540, 472=541) dù bài nói các tập lấy từ video khác nhau; (b) file kernel của mã gốc chỉ có 3 kích thước khác nhau dù bài mô tả 5 tỉ lệ (_08=_09, _11=_12); (c) file annotation hiện dùng có 70.805 điểm train, bài ghi 70.777.
+
+**Cần bạn xử lý tiếp:** chốt giao thức test với Quân (chạy một lần cho baseline và checkpoint epoch 2; xử lý cặp ảnh trùng); nếu có thống kê EDA của Đ Phát thì gửi để nối với phân tích lỗi; nhánh `fine-tune` chỉ ở máy bạn, chưa push.
