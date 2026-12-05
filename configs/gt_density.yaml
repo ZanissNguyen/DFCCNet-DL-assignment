@@ -1,0 +1,11 @@
+# python probe_gt_density.py --config configs/gt_density.yaml
+# Which GT-density recipe is the pretrained decoder consistent with?  TRAIN images only.
+gt_density:
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./result/generate_density.pth
+  output_dir: ./outputs/fine_tune/gt_density
+  n_images: 40
+  seed: 0
+  fixed_sigmas: [0.7, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0]   # network-resolution px (600x336)
+  adaptive_betas: [0.1, 0.2, 0.3, 0.5]                  # sigma_i = beta * mean dist to 3 NN
+  box_fracs: [0.1, 0.2, 0.3, 0.5]                       # sigma = frac * mean box side (train boxes)

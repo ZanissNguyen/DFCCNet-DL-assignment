@@ -146,6 +146,8 @@ def load_config(section=None, path=None, argv=None, extra=None) -> Section:
             flat.update(copy.deepcopy(block))
     flat["_config_path"] = config_path
     flat["_section"] = section
+    # remember which keys came from `common`, so save_config can write a RELOADABLE nested file
+    flat["_common_keys"] = list((cfg.get("common") or {}).keys())
 
     _apply_extra(flat, args, extra_keys)
 
@@ -157,6 +159,13 @@ def save_config(cfg, path) -> Path:
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     plain = {k: v for k, v in dict(cfg).items() if not k.startswith("_")}
+    section = dict(cfg).get("_section")
+    if section:
+        # nested {common: {...}, <section>: {...}} so `load_config(section, path=<saved file>)` reproduces
+        # the exact same settings (a flat file would be silently ignored and fall back to default.yaml).
+        common_keys = set(dict(cfg).get("_common_keys", []))
+        plain = {"common": {k: v for k, v in plain.items() if k in common_keys},
+                 section: {k: v for k, v in plain.items() if k not in common_keys}}
     p.write_text(
         yaml.safe_dump(plain, allow_unicode=True, sort_keys=False),
         encoding="utf-8",

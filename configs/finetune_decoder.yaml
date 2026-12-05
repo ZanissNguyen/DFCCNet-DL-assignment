@@ -1,35 +1,49 @@
 # ===========================================================================
-# MỤC TIÊU CỦA NHÓM: đổi decoder -> chỉ fine-tune DensityRegressor
-# (generate_density.pth), ĐÓNG BĂNG backbone ResNet50-FPN.
+# CONTROL EXPERIMENT: fine-tune ONLY the original DensityRegressor, backbone frozen.
 #
-#   python train.py --config configs/finetune_decoder.yaml
-#   python test.py  --config configs/finetune_decoder.yaml
+#   python generate_density.py --config configs/finetune_decoder.yaml   # once: GT density maps (train+val)
+#   python train.py            --config configs/finetune_decoder.yaml
+#   python test.py             --config configs/finetune_decoder.yaml   # reload check on val
 #
-# File này chỉ ghi phần KHÁC với configs/default.yaml; mọi khóa còn lại
-# (data_path, eval_split, step_size, ...) vẫn lấy từ default.yaml.
+# Only differences from configs/default.yaml are listed (the rest - data paths, conv kernels, gpu - is inherited).
+# Selection is by VALIDATION MAE; the test split is never used (train.py refuses eval_split=test).
+# See outputs/fine_tune/decisions.md for the reasoning behind every value.
 # ===========================================================================
-
 train:
-  output_dir: ./output/finetune_decoder   # riêng cho experiment này
+  output_dir: ./outputs/fine_tune
+  best_ckpt_name: fine_tune_density.pth      # decoder state_dict only (no backbone)
 
-  # --- 1) + 2) load 2 checkpoint Dense-Chicken pretrained TRƯỚC khi fine-tune ---
-  init_backbone_ckpt: ./result/backbone.pth           # Resnet50FPN (torch.save cả object)
-  init_regressor_ckpt: ./result/generate_density.pth  # state_dict DensityRegressor
+  # 1) + 2) load BOTH pretrained Dense-Chicken checkpoints, then 3) freeze
+  init_backbone_ckpt: ./result/backbone.pth
+  init_regressor_ckpt: ./result/generate_density.pth
+  freeze_backbone: true                      # requires_grad=False + eval() every epoch; hash-checked each epoch
+  save_backbone: false
 
-  # --- 3) SAU khi load mới freeze ---
-  freeze_backbone: true     # backbone.requires_grad=False + luôn ở eval() (BN đóng băng)
-                            # -> không có optimizer/scheduler nào cho backbone
-  save_backbone: false      # backbone giữ nguyên weight pretrained, không cần lưu lại
-                            # (đặt true nếu muốn copy checkpoint làm starting point)
+  # selection / reproducibility
+  eval_split: val
+  seed: 42
+  deterministic: true
+  eval_before_train: true                    # epoch 0 = pretrained decoder; it is also a best-model candidate
+  eval_train_at_epoch0: true                 # train MAE/MSE of the pretrained decoder (generalisation-gap baseline)
+  val_loss: true                             # val MSE needs GT maps for val (generate_density.py makes them)
 
-  epochs: 30                # chỉ decoder cần ít epoch hơn train toàn bộ
-  learning_rate: 1.0e-5     # nếu muốn nhanh hơn, thử 1.0e-4 - chỉ regressor nhận LR này
-  # eval_split: val         # không đổi -> vẫn lấy từ default.yaml
+  # optimisation. LR chosen on VAL with a short probe (outputs/lr_probe: 3 passes x 60 train images, batch 1, Adam):
+  #   1e-8 -> val MAE 8.90/8.81/8.82 | 1e-7 -> 9.94/12.19/13.91 | 1e-6 -> 10.03/12.71/10.01 | 1e-5 -> 10.44/35.04/8.95
+  #   (epoch-0 pretrained = 9.04). Only 1e-8 never got worse; >=1e-7 is unstable or degrades the COUNT while val MSE falls.
+  # The original training used 1e-5; 1e-8 is 1000x lower because the decoder is already trained on Dense-Chicken.
+  epochs: 20
+  learning_rate: 1.0e-8
+  scheduler: cosine
+  cosine_eta_min: 0.0
+  extra_loss_weight: 1.0e-9                  # unchanged from the original (effectively zero)
+  early_stop_patience: 6
+  early_stop_min_delta: 0.0
+  save_last: true
+  empty_cache_each_step: false               # speed only (peak GPU memory ~3.7 GB fits the 6 GB card)
 
-# Chạy test ngay bằng chính config này (evaluator đọc section `test`)
+# reload check: the fine-tuned decoder must load through the unmodified test.py
 test:
   output_dir: ./showimg/finetune_decoder
   eval_split: val
-  # backbone vẫn là pretrained gốc, chỉ regressor mới là bản fine-tune
-  backbone_ckpt: ./result/backbone.pth
-  regressor_ckpt: ./output/finetune_decoder/generate_density.pth
+  backbone_ckpt: ./result/backbone.pth       # backbone is the frozen pretrained one
+  regressor_ckpt: ./outputs/fine_tune/fine_tune_density.pth

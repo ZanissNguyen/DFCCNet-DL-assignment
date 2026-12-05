@@ -59,6 +59,30 @@ train:
   step_size: 20                    # StepLR
   step_gamma: 0.9
 
+  # --- reproducibility / selection safety / logging (added for the decoder fine-tune study) ---
+  seed: 42                         # python/numpy/torch seeds; ~ (null) = do not seed
+  deterministic: true              # cudnn.deterministic=True, benchmark=False
+  scheduler: step                  # step (StepLR above) | cosine (CosineAnnealingLR over `epochs`)
+  cosine_eta_min: 0.0
+  eval_before_train: false         # true = evaluate the loaded checkpoint as "epoch 0" (and as a best-model candidate)
+  eval_train_at_epoch0: false      # true = also measure train MAE/MSE of the loaded checkpoint (no update)
+  early_stop_patience: 0           # stop after N epochs w/o val-MAE improvement; 0 = off
+  early_stop_min_delta: 0.0        # improvement must exceed this to reset the patience counter
+  best_ckpt_name: generate_density.pth   # file name of the best decoder checkpoint in output_dir
+  save_last: false                 # also save last_decoder.pth every epoch
+  val_loss: false                  # compute MSE on val (needs GT density maps for the val split)
+  max_train_images: ~              # ~ = all; N = first N of the shuffled train list (quick sanity runs)
+  empty_cache_each_step: true      # original behaviour; false saves ~100 ms/step (no numerical effect)
+  allow_test_selection: false      # guard: eval_split=test is refused unless true (test must not select models)
+
+# --------------------------------------------------------------------------
+# python generate_density.py -c configs/default.yaml   (dataset ships no GT density maps)
+# --------------------------------------------------------------------------
+generate_density:
+  sigma: 4.0                       # Gaussian sigma in px at the ORIGINAL 1280x720 resolution
+  splits: [train, val]             # test is never generated
+  overwrite: false
+
 # --------------------------------------------------------------------------
 # python test.py -c configs/default.yaml
 # --------------------------------------------------------------------------

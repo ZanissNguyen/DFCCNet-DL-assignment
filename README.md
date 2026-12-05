@@ -76,6 +76,12 @@ python train.py --config configs/default.yaml
 ```
 python train.py --config configs/finetune_decoder.yaml
 ```  
+## Decoder fine-tune study (control branch `fine-tune`)
+Frozen backbone, original decoder fine-tuned on the train split; baseline = pretrained checkpoint. Everything (config, logs, per-image errors,
+plots, decisions, conclusions) is under [`outputs/fine_tune/`](outputs/fine_tune/): start with `experiment_notes.md` and `decisions.md`.
+Tools: `eval_baseline.py` (metrics + per-image CSV + timing), `analyze_errors.py`, `compare_models.py`, `plot_curves.py`,
+`generate_density.py` (GT maps), `probe_gt_density.py`; configs `baseline_eval.yaml`, `finetune_decoder.yaml`, `finetuned_eval.yaml`.
+
 ## Contributing
 
 ### Setup a virtual environment

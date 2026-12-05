@@ -195,7 +195,10 @@ Ví dụ đầy đủ: [`configs/finetune_decoder.yaml`](configs/finetune_decode
 * Best model (val MAE nhỏ nhất) ghi đè mỗi lần cải thiện:
   * `<output_dir>/backbone.pth` → `torch.save(resnet50_conv, ...)` (lưu **cả object**, chỉ khi `save_backbone`)
   * `<output_dir>/generate_density.pth` → `regressor.state_dict()` (luôn lưu)
-* `<output_dir>/stats.txt` → 1 dòng/epoch: `loss,train_mae,train_rmse,val_mae,val_rmse`
+* `<output_dir>/stats.txt` → CSV có header, 1 dòng/epoch (dòng `epoch=0` = checkpoint nạp vào, chưa train, nếu `eval_before_train`): `epoch,train_loss,train_mse,train_mae,train_rmse,val_loss,val_mae,val_rmse,lr,epoch_time_s,is_best`
+  (định dạng cũ 5 cột `loss,train_mae,train_rmse,val_mae,val_rmse` đã bị thay). Ngoài ra `run_info.json` (hash checkpoint, seed, kiểm tra freeze), `config.yaml` (đã resolve, nạp lại được).
+* Khóa mới trong `train`: `seed`, `deterministic`, `scheduler` (`step`|`cosine`), `eval_before_train`, `early_stop_patience`, `best_ckpt_name`, `save_last`, `val_loss`, `max_train_images`, `empty_cache_each_step`, `allow_test_selection` (xem `configs/default.yaml`). `train.py` từ chối `eval_split: test` trừ khi `allow_test_selection: true`.
+* GT density không có sẵn trong dataset: `python generate_density.py --config configs/default.yaml` (σ=4 px ở 1280×720, train+val).
 
 ### Ví dụ
 
