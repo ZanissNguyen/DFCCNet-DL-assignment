@@ -1,0 +1,30 @@
+# ===========================================================================
+# Baseline evaluation of the PRETRAINED Dense-Chicken checkpoint
+#
+#   python eval_baseline.py --config configs/baseline_eval.yaml
+#
+# Only the differences from configs/default.yaml are listed here.
+# ===========================================================================
+eval_baseline:
+  model_name: baseline_pretrained   # tag used in visualization file names / metrics.json
+  split: val                        # val | test.  Do NOT use test until the protocol is agreed.
+  allow_test: false                 # guard: split=test is refused unless this is true
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./result/generate_density.pth
+  output_dir: ./outputs/fine_tune/evaluation
+  file_suffix: ""                   # appended to per_image_errors / metrics file names (e.g. _finetuned)
+  warmup: 5                         # first N images excluded from timing statistics
+  n_vis: 10                         # number of sample visualizations
+  vis_sigma: 2.0                    # sigma (px at network resolution) of the DISPLAY-ONLY GT density
+
+# python analyze_errors.py --config configs/baseline_eval.yaml
+error_analysis:
+  model_name: baseline_pretrained
+  split: val
+  csv: ./outputs/fine_tune/evaluation/per_image_errors.csv
+  density_dir: ./outputs/fine_tune/evaluation/pred_density_baseline_pretrained_val
+  output_dir: ./outputs/fine_tune/evaluation
+  topk: 8              # list the top-k images by absolute / relative error
+  n_gallery: 5         # worst images (by |error|) shown in the failure gallery
+  n_gallery_rel: 3     # plus the worst images by relative error (if not already shown)
+  vis_sigma: 2.0       # sigma of the DISPLAY-ONLY GT density (same as eval_baseline)
