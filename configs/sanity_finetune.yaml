@@ -1,0 +1,24 @@
+# Quick sanity run of the fine-tune pipeline (1 epoch, 24 train images). Output goes to outputs/sanity (not a result).
+#   python train.py --config configs/sanity_finetune.yaml ; python test.py --config configs/sanity_finetune.yaml
+train:
+  output_dir: ./outputs/sanity
+  best_ckpt_name: fine_tune_density.pth
+  init_backbone_ckpt: ./result/backbone.pth
+  init_regressor_ckpt: ./result/generate_density.pth
+  freeze_backbone: true
+  save_backbone: false
+  eval_split: val
+  seed: 42
+  eval_before_train: true
+  eval_train_at_epoch0: false
+  val_loss: true
+  epochs: 1
+  max_train_images: 24
+  learning_rate: 1.0e-6
+  scheduler: cosine
+  cosine_eta_min: 1.0e-8
+test:
+  output_dir: ./outputs/sanity/test_py_viz
+  eval_split: val
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./outputs/sanity/fine_tune_density.pth

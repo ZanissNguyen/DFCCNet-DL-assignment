@@ -15,8 +15,10 @@
 # --------------------------------------------------------------------------
 # File YAML = cây "khóa: giá trị" lồng nhau, thụt lề bằng SPACE (không tab):
 #
-#     section:                 # 5 section cố định, KHÔNG thêm/bớt tên section:
-#       key: value             #   common | generate_conv | train | test | density_show
+#     section:                 # các section hợp lệ (KHÔNG thêm/bớt tên section):
+#       key: value             #   common | generate_conv | train | test | density_show | generate_density
+#                              #   (+ section của công cụ đánh giá: eval_baseline | error_analysis | compare_models |
+#                              #    plot_curves | gt_density - xem MANUAL §9 và configs/baseline_eval.yaml)
 #       key2:
 #         sub: value           #   (repo này không dùng lồng sâu hơn 1 cấp)
 #
@@ -115,6 +117,22 @@ train:
   step_size: 20                      # [int >= 1] StepLR.step_size (đơn vị: epoch)
   step_gamma: 0.9                    # [float] StepLR.gamma (0 < gamma <= 1)
 
+  # --- tái lập / an toàn chọn mô hình / log (thêm cho nghiên cứu fine-tune decoder) ---
+  seed: 42                           # [int | null] seed python/numpy/torch; ~ = không seed (KHÔNG đảm bảo bit-giống-hệt giữa 2 lần chạy)
+  deterministic: true                # [bool] cudnn.deterministic=True, benchmark=False
+  scheduler: step                    # [step | cosine] step = StepLR ở trên; cosine = CosineAnnealingLR trên `epochs`
+  cosine_eta_min: 0.0                # [float] LR cuối của cosine
+  eval_before_train: false           # [bool] true = đánh giá checkpoint vừa nạp như "epoch 0" và coi nó là ứng viên tốt nhất
+  eval_train_at_epoch0: false        # [bool] true = đo thêm MAE/MSE trên train của checkpoint vừa nạp (không cập nhật)
+  early_stop_patience: 0             # [int] dừng nếu N epoch liền không cải thiện val MAE; 0 = tắt
+  early_stop_min_delta: 0.0          # [float] mức cải thiện tối thiểu để reset bộ đếm
+  best_ckpt_name: generate_density.pth   # [string] tên file decoder tốt nhất trong output_dir
+  save_last: false                   # [bool] true = lưu thêm last_decoder.pth mỗi epoch
+  val_loss: false                    # [bool] true = tính MSE trên val (cần GT density cho val)
+  max_train_images: ~                # [int | null] ~ = toàn bộ; N = N ảnh train đầu sau khi xáo (chạy thử nhanh)
+  empty_cache_each_step: true        # [bool] true = hành vi gốc; false nhanh hơn ~100 ms/bước, không đổi số học
+  allow_test_selection: false        # [bool] bảo vệ: eval_split=test bị từ chối trừ khi true (test không được chọn mô hình)
+
 
 # ===========================================================================
 # SECTION 4 — test: python test.py --config <file>
@@ -134,6 +152,19 @@ test:
 density_show:
   npy: ./chicken/annocation/1.npy    # [string] file density .npy cần visualize
                                      #   (hoặc bỏ qua khóa này, truyền: --npy <path>)
+
+
+# ===========================================================================
+# SECTION 6 — generate_density: python generate_density.py --config <file>
+#   (dataset không có sẵn GT density; train.py cần <data_path><density_dir>/<id>.npy)
+# ===========================================================================
+generate_density:
+  recipe: fixed                      # [fixed | img_nn] fixed = Gaussian sigma cố định; img_nn = sigma = beta x khoảng cách láng giềng gần nhất TB của ảnh
+  sigma: 4.0                         # [float] fixed: sigma (px) ở độ phân giải gốc 1280x720
+  beta: 0.1                          # [float] img_nn: hệ số nhân
+  out_dir: ~                         # [string | null] ~ = common.density_dir; hoặc tên thư mục con trong data_path
+  splits: [train, val]               # [list] split cần sinh (test không bao giờ cần)
+  overwrite: false                   # [bool] false = bỏ qua file đã có
 
 
 # ===========================================================================

@@ -195,7 +195,10 @@ Ví dụ đầy đủ: [`configs/finetune_decoder.yaml`](configs/finetune_decode
 * Best model (val MAE nhỏ nhất) ghi đè mỗi lần cải thiện:
   * `<output_dir>/backbone.pth` → `torch.save(resnet50_conv, ...)` (lưu **cả object**, chỉ khi `save_backbone`)
   * `<output_dir>/generate_density.pth` → `regressor.state_dict()` (luôn lưu)
-* `<output_dir>/stats.txt` → 1 dòng/epoch: `loss,train_mae,train_rmse,val_mae,val_rmse`
+* `<output_dir>/stats.txt` → CSV có header, 1 dòng/epoch (dòng `epoch=0` = checkpoint nạp vào, chưa train, nếu `eval_before_train`): `epoch,train_loss,train_mse,train_mae,train_rmse,val_loss,val_mae,val_rmse,lr,epoch_time_s,is_best`
+  (định dạng cũ 5 cột `loss,train_mae,train_rmse,val_mae,val_rmse` đã bị thay). Ngoài ra `run_info.json` (hash checkpoint, seed, kiểm tra freeze), `config.yaml` (đã resolve, nạp lại được).
+* Khóa mới trong `train`: `seed`, `deterministic`, `scheduler` (`step`|`cosine`), `eval_before_train`, `early_stop_patience`, `best_ckpt_name`, `save_last`, `val_loss`, `max_train_images`, `empty_cache_each_step`, `allow_test_selection` (xem `configs/default.yaml`). `train.py` từ chối `eval_split: test` trừ khi `allow_test_selection: true`.
+* GT density không có sẵn trong dataset: `python generate_density.py --config configs/default.yaml` (σ=4 px ở 1280×720, train+val).
 
 ### Ví dụ
 
@@ -329,6 +332,23 @@ python density_show.py --npy chicken/annocation/1.npy
 5. **Không có CPU fallback** — `.cuda()` cứng ở mọi nơi; trên máy không có GPU
    chỉ chạy được Kaggle (xem §8).
 6. **Không có `--resume`** — mỗi lần train bắt đầu từ ImageNet pretrained.
+
+---
+
+## 9. Công cụ đánh giá / phân tích (nghiên cứu fine-tune decoder)
+
+Tất cả nhận `--config` (xem `configs/baseline_eval.yaml`, `finetuned_eval.yaml`, `diag_sigma4_eval.yaml`, `gt_density.yaml`); kết quả và kết luận ở `outputs/fine_tune/` (`experiment_notes.md`, `decisions.md`, `HANDOFF.md`).
+
+| Script | Việc | Ghi chú |
+|---|---|---|
+| `generate_density.py` | sinh GT density (train+val) từ điểm annotation | `recipe: fixed|img_nn` |
+| `probe_gt_density.py` | so các công thức GT với đầu ra decoder pretrained trên ảnh **train** | không đụng val/test |
+| `eval_baseline.py` | MAE/RMSE, `per_image_errors*.csv`, `metrics*.json`, thời gian (bỏ warm-up), ảnh trực quan | từ chối `split: test` trừ khi `allow_test: true` |
+| `analyze_errors.py` | top-k lỗi, đếm dư/thiếu, lỗi theo mật độ, tương quan, thư viện ảnh lỗi | cần `pred_density_*` do eval_baseline lưu |
+| `compare_models.py` | so cặp hai mô hình (bootstrap CI, hoán vị), `metrics.json` song song | |
+| `plot_curves.py` | đường cong học + chẩn đoán hội tụ | đọc `stats.txt` |
+| `check_configs.py` | bắt khóa YAML sai chính tả / thiếu | `load_config` bỏ qua khóa lạ một cách im lặng |
+| `outputs/fine_tune/verify_notes.py` | kiểm tra các con số trong `experiment_notes.md` với dữ liệu gốc | không cần GPU |
 
 ---
 

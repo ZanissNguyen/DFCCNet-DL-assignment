@@ -1,0 +1,51 @@
+# Evaluate the FINE-TUNED decoder with exactly the same protocol as the baseline, then compare.
+#   python eval_baseline.py  --config configs/finetuned_eval.yaml
+#   python analyze_errors.py --config configs/finetuned_eval.yaml
+#   python compare_models.py --config configs/finetuned_eval.yaml
+#   python plot_curves.py    --config configs/finetuned_eval.yaml
+# DIAGNOSTIC: last epoch (6) of the fixed-sigma4 ablation, NOT a selected model. split stays `val` (test only after the protocol is agreed with Quan).
+eval_baseline:
+  model_name: sigma4_last_epoch6
+  split: val
+  allow_test: false
+  backbone_ckpt: ./result/backbone.pth                         # same frozen pretrained backbone
+  regressor_ckpt: ./outputs/fine_tune/runs/sigma4_fixed/last_decoder.pth    # LAST epoch of the sigma4 run
+  output_dir: ./outputs/fine_tune/evaluation
+  file_suffix: _diag_sigma4_last
+  warmup: 5
+  n_vis: 10
+  vis_sigma: 2.0
+
+error_analysis:
+  model_name: sigma4_last_epoch6
+  split: val
+  csv: ./outputs/fine_tune/evaluation/per_image_errors_diag_sigma4_last.csv
+  density_dir: ./outputs/fine_tune/evaluation/pred_density_sigma4_last_epoch6_val
+  output_dir: ./outputs/fine_tune/evaluation
+  topk: 8
+  n_gallery: 5
+  n_gallery_rel: 3
+  vis_sigma: 2.0
+
+compare_models:
+  name_a: baseline_pretrained
+  name_b: sigma4_last_epoch6
+  split: val
+  csv_a: ./outputs/fine_tune/evaluation/per_image_errors.csv
+  csv_b: ./outputs/fine_tune/evaluation/per_image_errors_diag_sigma4_last.csv
+  metrics_a: ./outputs/fine_tune/evaluation/metrics_baseline.json
+  metrics_b: ./outputs/fine_tune/evaluation/metrics_diag_sigma4_last.json
+  density_dir_a: ./outputs/fine_tune/evaluation/pred_density_baseline_pretrained_val
+  density_dir_b: ./outputs/fine_tune/evaluation/pred_density_sigma4_last_epoch6_val
+  output_dir: ./outputs/fine_tune/evaluation
+  metrics_out: metrics_vs_sigma4_last_epoch6.json    # side-by-side metrics file name
+  unchanged_tol: 0.25          # |change in |error|| below this many counts = "unchanged"
+  n_vis_each: 3                # 3 most improved + 3 most degraded + 3 least changed images
+  vis_sigma: 2.0
+  note: "Same split (val), same preprocessing, batch 1, 600x336 input. Selection of the fine-tuned epoch used val MAE, so its val numbers are optimistically biased; test not used."
+
+plot_curves:
+  stats_dir: ./outputs/fine_tune/runs/sigma4_fixed
+  plots_dir: ./outputs/fine_tune/evaluation/plots/sigma4_run
+  tail_epochs: 5
+  per_image_csv: ./outputs/fine_tune/evaluation/per_image_errors.csv   # baseline val errors -> SE of MAE
