@@ -1,0 +1,108 @@
+{
+  "model": "enhanced_r0_m1",
+  "split": "val",
+  "all_images": {
+    "n_images": 61,
+    "MAE": 9.417743682861328,
+    "RMSE": 12.41601054884106,
+    "mean_signed_error_bias": 0.4028731174156314,
+    "median_abs_error": 8.15216064453125,
+    "MAPE_percent": 7.677491292967105,
+    "pearson_r": 0.9918248834068562,
+    "gt_total": 9657,
+    "pred_total": 9681.575260162354
+  },
+  "excluding_images_duplicated_in_another_split": {
+    "excluded": [
+      "471.jpg",
+      "472.jpg"
+    ],
+    "n_images": 59,
+    "MAE": 9.394063852601132,
+    "RMSE": 12.4853157305792,
+    "mean_signed_error_bias": 0.07360445442846265,
+    "median_abs_error": 7.4761962890625,
+    "MAPE_percent": 7.665733053644601,
+    "pearson_r": 0.9919524151136089,
+    "gt_total": 9391,
+    "pred_total": 9395.34266281128
+  },
+  "within_split_exact_duplicate_groups": [
+    [
+      "445.jpg",
+      "476.jpg"
+    ],
+    [
+      "448.jpg",
+      "456.jpg"
+    ]
+  ],
+  "timing": {
+    "batch_size": 1,
+    "input_resolution_HxW": [
+      336,
+      600
+    ],
+    "output_density_resolution_HxW": [
+      336,
+      600
+    ],
+    "original_image_resolution_HxW": [
+      720,
+      1280
+    ],
+    "warmup_iterations_excluded": 5,
+    "end_to_end_incl_jpeg_decode_resize_kernel_disk_reads": {
+      "n_timed": 56,
+      "n_warmup_excluded": 5,
+      "ms_per_image_mean": 149.26178571788893,
+      "ms_per_image_median": 146.27549998112954,
+      "ms_per_image_std": 7.877732213547156,
+      "ms_per_image_p95": 160.69957503350452,
+      "fps_from_mean": 6.699638458634296
+    },
+    "model_only_gpu_synchronized_kernels_read_from_disk_per_image": {
+      "n_timed": 56,
+      "n_warmup_excluded": 5,
+      "ms_per_image_mean": 122.53265356412157,
+      "ms_per_image_median": 123.20459997863509,
+      "ms_per_image_std": 1.7794611901367008,
+      "ms_per_image_p95": 124.42832496890333,
+      "fps_from_mean": 8.16108988839206
+    },
+    "model_only_gpu_synchronized_kernels_cached_in_ram": {
+      "n_timed": 56,
+      "n_warmup_excluded": 5,
+      "ms_per_image_mean": 119.97381071497719,
+      "ms_per_image_median": 119.87885000417009,
+      "ms_per_image_std": 2.8135565375430973,
+      "ms_per_image_p95": 124.65437500213739,
+      "fps_from_mean": 8.335152430689298
+    },
+    "peak_gpu_memory_allocated_MB": 498.6484375,
+    "note": "end_to_end = open+decode+resize+normalise+H2D+forward (like test.py's t2-t1, which also includes the 10 kernel .npy reads in utils.extract_features). model_only_* start after the image is on the GPU. Pass A and pass B predictions differ by at most 0 counts."
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "gpu_total_memory_MB": 6140,
+    "torch": "2.11.0+cu128",
+    "torch_cuda": "12.8",
+    "cudnn": 91900,
+    "python": "3.13.7",
+    "os": "Windows-11-10.0.26300-SP0",
+    "nvidia_smi": "576.88",
+    "git_commit": "58a244a",
+    "git_dirty": true
+  },
+  "provenance": {
+    "backbone_ckpt": "./result/backbone.pth",
+    "backbone_sha256": "2bce107f0f58bb8ac80cf5d60aaf76f8b192211800ee4eb63c2cf13504c47d83",
+    "regressor_ckpt": "./outputs/enhance_eval/ckpt/enhanced_r0_m1.pth",
+    "regressor_sha256": "8295ae6fd39f443f0d99d2cbb94dcb07ee496b2ab3c30d4f29ef728d8ae7e164",
+    "annotation_file": "./chicken/chicken_annocation.json",
+    "annotation_sha256": "f6086f5df23dd749dd40eb61b3ebfa33e580eaf0f2134f8aeb45001fde4db6f6",
+    "split_file": "./chicken/Train_Test_Val_chicken.json",
+    "split_sha256": "5d9c50ac2ff19e0ff90d77afef9d2200fca3b32e62a372693949732f5c58d975",
+    "ground_truth_for_metrics": "len(points) from the annotation file"
+  }
+}

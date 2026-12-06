@@ -92,7 +92,18 @@ im_ids = list(data_split[cfg.split])
 # model
 # ----------------------------------------------------------------------------
 backbone = load_checkpoint(cfg.backbone_ckpt).cuda().eval()
-regressor = DensityRegressor(10, pool="mean")
+if cfg.architecture == "enhanced":   # decoders of the team's `enhance` branch (checkpoints trained there)
+    from enhance_model import DensityRegressorEnhance
+    class _Chunked(DensityRegressorEnhance):
+        """Same maths as DensityRegressorEnhance; the 20 exemplars are independent in forward_single (no BatchNorm), so they can be run
+        in chunks of `exemplar_chunk` to fit a 6 GB GPU (the full 20-at-once call needs a ~1 GB tensor per layer and ran out of memory)."""
+        def forward_single(self, x):
+            n = int(cfg.exemplar_chunk) or x.shape[0]
+            return torch.cat([super(_Chunked, self).forward_single(c) for c in x.split(n)], 0)
+    regressor = _Chunked(10, pool="mean", use_residual=bool(cfg.enhancement["use_residual"]),
+                         use_multiscale=bool(cfg.enhancement["use_multiscale"]), use_skip=bool(cfg.enhancement["use_skip"]))
+else:
+    regressor = DensityRegressor(10, pool="mean")
 regressor.load_state_dict(load_checkpoint(cfg.regressor_ckpt))
 regressor.cuda().eval()
 for p in list(backbone.parameters()) + list(regressor.parameters()):

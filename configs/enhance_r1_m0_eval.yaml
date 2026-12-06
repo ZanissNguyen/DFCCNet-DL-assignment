@@ -1,0 +1,35 @@
+# Evaluate the team's `enhance`-branch decoder enhanced_r1_m0 on VAL (61 images) with the same protocol as the baseline, then compare.
+#   python eval_baseline.py  --config configs/enhance_r1_m0_eval.yaml
+#   python compare_models.py --config configs/enhance_r1_m0_eval.yaml
+# Checkpoint: Drive folder shared by the enhance owner (trained FROM SCRATCH, lr 1e-5; see outputs/enhance_eval/README.md). Test is NOT used.
+eval_baseline:
+  model_name: enhanced_r1_m0
+  architecture: enhanced
+  enhancement: {use_residual: true, use_multiscale: false, use_skip: false}
+  exemplar_chunk: 4
+  split: val
+  allow_test: false
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./outputs/enhance_eval/ckpt/enhanced_r1_m0.pth
+  output_dir: ./outputs/enhance_eval
+  file_suffix: _r1_m0
+  warmup: 5
+  n_vis: 6
+  vis_sigma: 2.0
+
+compare_models:
+  name_a: baseline_pretrained
+  name_b: enhanced_r1_m0
+  split: val
+  csv_a: ./outputs/fine_tune/evaluation/per_image_errors.csv
+  csv_b: ./outputs/enhance_eval/per_image_errors_r1_m0.csv
+  metrics_a: ./outputs/fine_tune/evaluation/metrics_baseline.json
+  metrics_b: ./outputs/enhance_eval/metrics_r1_m0.json
+  density_dir_a: ./outputs/fine_tune/evaluation/pred_density_baseline_pretrained_val
+  density_dir_b: ./outputs/enhance_eval/pred_density_enhanced_r1_m0_val
+  output_dir: ./outputs/enhance_eval
+  metrics_out: metrics_vs_baseline_r1_m0.json
+  unchanged_tol: 0.25
+  n_vis_each: 2
+  vis_sigma: 2.0
+  note: "Same split (val), same preprocessing, batch 1. The enhanced epoch was selected on val MAE (optimistic)."

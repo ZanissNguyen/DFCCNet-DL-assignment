@@ -1,0 +1,25 @@
+common:
+  data_path: ./chicken/
+  images_dir: images
+  anno_file: chicken_annocation.json
+  split_file: Train_Test_Val_chicken.json
+  density_dir: annocation
+  conv_dir: ./chicken/conv
+  gpu: 0
+eval_baseline:
+  architecture: enhanced
+  model_name: enhanced_r0_m1
+  split: val
+  allow_test: false
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./outputs/enhance_eval/ckpt/enhanced_r0_m1.pth
+  output_dir: ./outputs/enhance_eval
+  file_suffix: _r0_m1
+  warmup: 5
+  n_vis: 6
+  vis_sigma: 2.0
+  exemplar_chunk: 4
+  enhancement:
+    use_residual: false
+    use_multiscale: true
+    use_skip: false

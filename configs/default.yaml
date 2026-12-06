@@ -100,3 +100,21 @@ test:
 # --------------------------------------------------------------------------
 density_show:
   npy: ./chicken/annocation/1.npy
+
+# --------------------------------------------------------------------------
+# python eval_baseline.py -c configs/<...>.yaml   (the other keys live in the config file itself)
+# --------------------------------------------------------------------------
+eval_baseline:
+  architecture: baseline            # baseline = model.DensityRegressor | enhanced = enhance_model.DensityRegressorEnhance
+  model_name: model                 # label used in file/plot names
+  split: val                        # val | test (test needs allow_test: true)
+  allow_test: false
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./result/generate_density.pth
+  output_dir: ./outputs/evaluation
+  file_suffix: ''
+  warmup: 5
+  n_vis: 10
+  vis_sigma: 2.0
+  exemplar_chunk: 0                 # enhanced only: run the 20 exemplars in chunks of this size (0 = all at once); same result, less GPU memory
+  enhancement: ~                    # for `enhanced`: {use_residual: bool, use_multiscale: bool, use_skip: bool}
