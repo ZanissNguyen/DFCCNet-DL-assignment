@@ -46,11 +46,13 @@ DFCCNet                                           # Project folder. Typically we
 │───generate_conv.py                             # File that generates feature convolution kernels.
 │───model.py                                     # File of the model.
 │───train.py                                     # File with the code to train the model.
+│───evaluation.py                              # Generic evaluation (section `evaluation:`): split + artifacts + vis_mode.
 │───test.py                                      # File with the code to test the model.
 │───utils.py                                     # File contains functions that other files need to use
 │───config.py                                    # Config loader: every script takes only --config.
 │───requirements.txt                             # Python dependencies (incl. PyYAML).
 │───MANUAL.md                                    # Per-module manual: config keys + examples.
+├───notebooks/annocation.ipynb                  # Rebuild chicken_annocation.json (points + boxs) from dataset/{json,xml}.
 ├───notebooks/kaggle.ipynb                       # Run the whole pipeline on a Kaggle GPU.
 └───README.md                                    # Readme of the project.
 ```
@@ -79,7 +81,7 @@ python train.py --config configs/finetune_decoder.yaml
 ## Decoder fine-tune study (control branch `fine-tune`)
 Frozen backbone, original decoder fine-tuned on the train split; baseline = pretrained checkpoint. Everything (config, logs, per-image errors,
 plots, decisions, conclusions) is under [`outputs/fine_tune/`](outputs/fine_tune/): start with `experiment_notes.md` and `decisions.md`.
-Tools: `eval_baseline.py` (metrics + per-image CSV + timing), `analyze_errors.py`, `compare_models.py`, `plot_curves.py`,
+Tools: `evaluation.py` (metrics + per-image CSV + timing; `artifacts:` limits what is written), `analyze_errors.py`, `compare_models.py`, `plot_curves.py`,
 `generate_density.py` (GT maps), `probe_gt_density.py`, `check_configs.py` (config lint); configs `baseline_eval.yaml`, `finetune_decoder.yaml`, `finetuned_eval.yaml`.
 
 ## Contributing

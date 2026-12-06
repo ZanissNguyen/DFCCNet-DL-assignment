@@ -4,6 +4,7 @@
 #   python generate_conv.py --config configs/default.yaml
 #   python train.py         --config configs/default.yaml
 #   python test.py          --config configs/default.yaml
+#   python evaluation.py    --config configs/default.yaml
 #   python density_show.py  --config configs/default.yaml
 #
 # Mọi script chỉ nhận duy nhất `--config` (hoặc `-c`).
@@ -12,7 +13,7 @@
 #
 # Cấu trúc:
 #   common.<k>      -> dùng chung cho MỌI script (được merge vào từng section)
-#   generate_conv.<k> / train.<k> / test.<k> / density_show.<k> -> riêng script đó
+#   generate_conv.<k> / train.<k> / test.<k> / evaluation.<k> / density_show.<k> -> riêng script đó
 # ===========================================================================
 
 # --------------------------------------------------------------------------
@@ -27,6 +28,18 @@ common:
   density_dir: annocation         # ground-truth density map (train.py)  <data_path><density_dir>/
   conv_dir: ./chicken/conv        # feature convolution kernels (.npy) - generate_conv ghi vào đây
   gpu: 0                          # GPU id -> CUDA_VISIBLE_DEVICES
+
+  # Kiến trúc decoder - regressor_factory.build_regressor(cfg) đọc block này
+  # (train.py / test.py / evaluation.py). architecture PHẢI khớp checkpoint:
+  #   ./result/generate_density.pth = DensityRegressor baseline (799,469 params)
+  model:
+    architecture: baseline         # baseline | enhanced
+    input_channels: 10             # số kênh đầu = số kernel sinh bởi generate_conv
+    pool: mean                     # pooling cuối của decoder
+    enhancement:                   # chỉ dùng khi architecture: enhanced
+      use_residual: true
+      use_multiscale: false
+      use_skip: true
 
 # --------------------------------------------------------------------------
 # python generate_conv.py -c configs/default.yaml
@@ -67,7 +80,7 @@ train:
   cosine_eta_min: 0.0
   eval_before_train: false         # true = evaluate the loaded checkpoint as "epoch 0" (and as a best-model candidate)
   eval_train_at_epoch0: false      # true = also measure train MAE/MSE of the loaded checkpoint (no update)
-  # best_ckpt_name: generate_density.pth   # file name of the best decoder checkpoint in output_dir
+  best_ckpt_name: generate_density.pth   # file name of the best decoder checkpoint in output_dir
   save_last: false                 # also save last_decoder.pth every epoch
   val_loss: false                  # compute MSE on val (needs GT density maps for the val split)
   max_train_images: ~              # ~ = all; N = first N of the shuffled train list (quick sanity runs)
@@ -98,6 +111,31 @@ test:
   eval_split: test                   # val | test
   backbone_ckpt: ./result/backbone.pth          # torch.save(model) - load bằng weights_only=False
   regressor_ckpt: ./result/generate_density.pth  # state_dict
+
+# --------------------------------------------------------------------------
+# python evaluation.py -c configs/baseline_eval.yaml   (hoặc configs/default.yaml)
+#   Nhận section 'evaluation:' (hoặc section cũ 'eval_baseline:' vẫn được chấp nhận).
+# --------------------------------------------------------------------------
+evaluation:
+  model_name: baseline_pretrained   # tag trong tên file + metrics "model"
+  split: val                        # val | test   (test cần allow_test: true)
+  allow_test: false                 # guard: split=test bị từ chối nếu false
+  backbone_ckpt: ./result/backbone.pth          # torch.save(model) - weights_only=False
+  regressor_ckpt: ./result/generate_density.pth # state_dict
+  output_dir: ./outputs/evaluation
+  file_suffix: ""                   # thêm vào tên per_image_errors*/metrics* (vd: _finetuned)
+  warmup: 5                         # N ảnh đầu loại khỏi thống kê thời gian
+  n_vis: 10                         # vis_mode=panels: số ảnh vẽ
+  vis_sigma: 2.0                    # sigma (px network-res) của GT density CHỈ ĐỂ TRƯNG BÀY
+  # Ngân hàng artifact: chỉ những tên liệt kê trong đây mới được ghi ra đĩa.
+  #   metrics          -> metrics<suffix>.json
+  #   csv              -> per_image_errors<suffix>.csv   (analyze_errors.py cần)
+  #   plots            -> plots/pred_vs_gt_<split>.png
+  #   visualizations   -> visualizations/  (theo vis_mode)
+  #   pred_density     -> pred_density_<model>_<split>/*.npy  (analyze_errors / compare_models cần)
+  # Bỏ tên khỏi danh sách = không sinh file đó (eval_config.resolved*.yaml vẫn luôn ghi - provenance).
+  artifacts: [metrics, csv, plots, visualizations, pred_density]
+  vis_mode: panels                  # panels | overlay (<id>_myout.png mọi ảnh, kiểu test.py) | none
 
 # --------------------------------------------------------------------------
 # python density_show.py -c configs/default.yaml

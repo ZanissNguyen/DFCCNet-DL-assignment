@@ -1,11 +1,11 @@
 # ===========================================================================
 # Baseline evaluation of the PRETRAINED Dense-Chicken checkpoint
 #
-#   python eval_baseline.py --config configs/baseline_eval.yaml
+#   python evaluation.py --config configs/baseline_eval.yaml
 #
 # Only the differences from configs/default.yaml are listed here.
 # ===========================================================================
-eval_baseline:
+evaluation:
   model_name: baseline_pretrained   # tag used in visualization file names / metrics.json
   split: val                        # val | test.  Do NOT use test until the protocol is agreed.
   allow_test: false                 # guard: split=test is refused unless this is true

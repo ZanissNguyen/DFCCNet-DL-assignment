@@ -1,10 +1,10 @@
 # Evaluate the FINE-TUNED decoder with exactly the same protocol as the baseline, then compare.
-#   python eval_baseline.py  --config configs/finetuned_eval.yaml
+#   python evaluation.py   --config configs/finetuned_eval.yaml
 #   python analyze_errors.py --config configs/finetuned_eval.yaml
 #   python compare_models.py --config configs/finetuned_eval.yaml
 #   python plot_curves.py    --config configs/finetuned_eval.yaml
 # MAIN run = configs/finetune_decoder.yaml (paper-style GT). split stays `val` (test only after the protocol is agreed with Quan).
-eval_baseline:
+evaluation:
   model_name: fine_tuned
   split: val
   allow_test: false

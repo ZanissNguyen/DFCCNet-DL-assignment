@@ -18,12 +18,16 @@ Tài liệu này mô tả **từng module Python trong repo**, **khóa cấu hì
 | `config.py` | library | Nạp + merge YAML, là module cấu hình **duy nhất** của cả pipeline | – |
 | `configs/default.yaml` | config | Config **mặc định** = base của mọi config khác | – |
 | `configs/finetune_decoder.yaml` | config | Ví dụ: freeze backbone, chỉ fine-tune decoder | – |
+| `configs/example.yaml` | config | Tài liệu YAML: **mọi khóa** + kiểu / default / giá trị hợp lệ | – |
 | `generate_conv.py` | script (`--config`) | Sinh feature-convolution kernels (`.npy`) | `<conv_dir>/*.npy` |
 | `train.py` | script (`--config`) | Huấn luyện backbone (ResNet50-FPN) ± `DensityRegressor` | `backbone.pth`, `generate_density.pth`, `stats.txt`, `config.yaml` |
 | `test.py` | script (`--config`) | Đánh giá (MAE/RMSE) + vẽ density map | `<test.output_dir>/*_myout.png` |
+| `evaluation.py` | script (`--config`) | Đánh giá tổng quát: chọn `split` qua config, giới hạn artifact bằng `artifacts:` + `vis_mode` (thay `eval_baseline.py`, vẫn nhận section cũ) | `<evaluation.output_dir>/{metrics,csv,plots,visualizations,pred_density_*}` |
 | `density_show.py` | script (`--config` + `--npy`) | Visualize một file density `.npy` | cửa sổ matplotlib |
 | `model.py` | library | `Resnet50FPN`, `DensityRegressor`, `weights_normal_init` | – |
 | `utils.py` | library | Transform, `extract_features`, `ExtraLoss`, `visualize`, hằng số `MAPS` | – |
+| `notebooks/annocation.ipynb` | notebook | Dựng lại `chicken_annocation.json`: `points` từ `dataset/json`, `boxs` từ `dataset/xml` | `chicken_annocation.json` (+ backup `.orig.json`) |
+| `notebooks/kaggle.ipynb` | notebook | Chạy nguyên pipeline trên Kaggle GPU (`--config run.yaml`) | `/kaggle/working/output` |
 
 ### 1.2 Hệ thống config
 
@@ -32,11 +36,13 @@ configs/default.yaml          ← file mặc định, mọi config khác merge �
         │
         ├── common:           ← dùng chung cho MỌI script
         │     data_path, images_dir, anno_file, split_file,
-        │     density_dir, conv_dir, gpu
+        │     density_dir, conv_dir, gpu, model
         │
         ├── generate_conv:    ← riêng generate_conv.py
         ├── train:            ← riêng train.py     (epochs, freeze_backbone, ...)
         ├── test:             ← riêng test.py      (backbone_ckpt, regressor_ckpt, ...)
+        ├── generate_density: ← riêng generate_density.py (recipe, sigma, beta, ...)
+        ├── evaluation:       ← riêng evaluation.py (split, allow_test, artifacts, vis_mode)
         └── density_show:     ← riêng density_show.py
 ```
 
@@ -51,7 +57,7 @@ nên `cfg.data_path` và `cfg.epochs` cùng nằm ở cấp trên, không cần 
 **Cách tạo config cho experiment riêng:** chỉ ghi phần *chênh lệch* với `default.yaml`:
 
 > 📄 **[`configs/example.yaml`](configs/example.yaml)** — file-minh-họa liệt kê **mọi khóa**
-> của cả 5 section, kèm kiểu dữ liệu / giá trị mặc định / giá trị hợp lệ và quy tắc
+> của mọi section, kèm kiểu dữ liệu / giá trị mặc định / giá trị hợp lệ và quy tắc
 > merge. Đây là tài liệu chính thức về định dạng config; nó cũng là config hợp lệ
 > (trùng giá trị với `default.yaml`) nên chạy thử được ngay.
 
@@ -88,6 +94,10 @@ repo/
 ├── configs/
 │   ├── default.yaml             # base config (mọi script)
 │   └── finetune_decoder.yaml    # ví dụ freeze backbone
+├── notebooks/
+│   ├── dataset/{json,xml,images}/  # annotation GỐC: 600 json (point+polygon), 416 xml (bbox)
+│   ├── annocation.ipynb         # dựng lại chicken_annocation.json (points + boxs)
+│   └── kaggle.ipynb             # chạy pipeline trên Kaggle GPU
 ├── chicken/                     # common.data_path = ./chicken/
 │   ├── images/                  #   ảnh .jpg (600 ảnh)         [common.images_dir]
 │   ├── chicken_annocation.json  #   annotation                  [common.anno_file]
@@ -343,8 +353,8 @@ Tất cả nhận `--config` (xem `configs/baseline_eval.yaml`, `finetuned_eval.
 |---|---|---|
 | `generate_density.py` | sinh GT density (train+val) từ điểm annotation | `recipe: fixed|img_nn` |
 | `probe_gt_density.py` | so các công thức GT với đầu ra decoder pretrained trên ảnh **train** | không đụng val/test |
-| `eval_baseline.py` | MAE/RMSE, `per_image_errors*.csv`, `metrics*.json`, thời gian (bỏ warm-up), ảnh trực quan | từ chối `split: test` trừ khi `allow_test: true` |
-| `analyze_errors.py` | top-k lỗi, đếm dư/thiếu, lỗi theo mật độ, tương quan, thư viện ảnh lỗi | cần `pred_density_*` do eval_baseline lưu |
+| `evaluation.py` | MAE/RMSE, chọn `split` qua config, `artifacts:` giới hạn file sinh ra, `vis_mode: panels\|overlay\|none`, thời gian (bỏ warm-up) | từ chối `split: test` trừ khi `allow_test: true`; nhận cả section cũ `eval_baseline:` |
+| `analyze_errors.py` | top-k lỗi, đếm dư/thiếu, lỗi theo mật độ, tương quan, thư viện ảnh lỗi | cần `pred_density_*` do `evaluation.py` lưu |
 | `compare_models.py` | so cặp hai mô hình (bootstrap CI, hoán vị), `metrics.json` song song | |
 | `plot_curves.py` | đường cong học + chẩn đoán hội tụ | đọc `stats.txt` |
 | `check_configs.py` | bắt khóa YAML sai chính tả / thiếu | `load_config` bỏ qua khóa lạ một cách im lặng |

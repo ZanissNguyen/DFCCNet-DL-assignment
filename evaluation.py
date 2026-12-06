@@ -1,23 +1,34 @@
 # -*- coding: utf-8 -*-
 """
-Baseline / checkpoint evaluation with full reporting.
+Generic checkpoint evaluation: MAE/RMSE, timing, per-image errors, plots.
 
-    python eval_baseline.py --config configs/baseline_eval.yaml
+    python evaluation.py --config configs/baseline_eval.yaml
 
-Reuses model.py / utils.py unchanged (same preprocessing and forward pass as
-test.py), and additionally writes:
+Config section -- whichever the --config file defines wins:
+    evaluation:     (current name; base defaults live in configs/default.yaml)
+    eval_baseline:  (legacy name, still accepted for old configs)
 
-    <output_dir>/per_image_errors<file_suffix>.csv   image_id,gt_count,pred_count,error,abs_error,rel_error
-    <output_dir>/metrics<file_suffix>.json           MAE/RMSE + timing + environment + provenance
-    <output_dir>/plots/                 pred-vs-gt scatter, error histogram
-    <output_dir>/visualizations/        image | GT density | predicted density | GT vs pred count
-    <output_dir>/pred_density_<model>_<split>/<id>.npy   predicted density maps (for error analysis)
+Split is chosen by config:
+    evaluation.split: val | test
+`test` is refused unless evaluation.allow_test: true (test must never select
+epochs / hyper-parameters; run it once at the end, after the protocol is fixed).
 
-Metrics always use the point annotations (len(points)) as ground truth, exactly
-like test.py. The "GT density" panel is DISPLAY ONLY: the dataset ships no GT
-density maps, so it is a Gaussian rendering of the points (never used in metrics).
+Artifacts -- ONLY the names listed in `evaluation.artifacts` are written:
+    metrics          metrics<file_suffix>.json          MAE/RMSE + timing + provenance
+    csv              per_image_errors<file_suffix>.csv  (input of analyze_errors.py)
+    plots            plots/pred_vs_gt_<split>.png
+    visualizations   visualizations/                    (mode = evaluation.vis_mode)
+    pred_density     pred_density_<model>_<split>/*.npy (input of analyze_errors / compare_models)
+`eval_config.resolved<file_suffix>.yaml` is always written (provenance).
 
-Safety: evaluating on `test` is refused unless eval_baseline.allow_test: true.
+vis_mode (used when `visualizations` is listed):
+    panels   n_vis 3-column panels: image | GT density | predicted | counts
+    overlay   <im_id>_myout.png for EVERY image -- same style as test.py
+    none      write no images at all
+
+Metrics always use len(points) as ground truth (exactly like test.py); the
+"GT density" panel is DISPLAY ONLY (a Gaussian rendering of the points that is
+never used in metrics).
 """
 import os
 import csv
@@ -37,17 +48,47 @@ import matplotlib.pyplot as plt
 from PIL import Image
 from tqdm import tqdm
 
-from config import load_config, save_config
+from config import load_config, save_config, _read
 from model import Resnet50FPN, DensityRegressor  # noqa: F401  (Resnet50FPN: needed to unpickle backbone.pth)
 import utils
-from utils import MAPS, Transform, extract_features, set_conv_dir, load_checkpoint, denormalize
+from utils import (MAPS, Transform, extract_features, set_conv_dir, load_checkpoint,
+                   denormalize, visualize)
+from regressor_factory import build_regressor
 
-cfg = load_config("eval_baseline")
+# ----------------------------------------------------------------------------
+# config: pick the section the --config file actually defines
+# ----------------------------------------------------------------------------
+tree = load_config()                      # full tree: default.yaml merged with --config
+user_cfg = _read(tree["_config_path"])    # the raw --config file (what YOU wrote)
+SECTION = next((s for s in ("evaluation", "eval_baseline")
+                if isinstance(user_cfg.get(s), dict)), None)
+if SECTION is None:
+    raise SystemExit(
+        "Config {} has no 'evaluation:' section (legacy 'eval_baseline:' also accepted).\n"
+        "Use e.g. configs/baseline_eval.yaml, configs/finetuned_eval.yaml "
+        "or configs/diag_sigma4_eval.yaml.".format(tree["_config_path"]))
+cfg = load_config(SECTION)
+
+# artifact budget + visualization mode (optional keys -> safe defaults for old configs)
+ARTIFACTS_ALL = ("metrics", "csv", "plots", "visualizations", "pred_density")
+artifacts = list(cfg["artifacts"]) if "artifacts" in cfg else list(ARTIFACTS_ALL)
+bad = sorted(set(artifacts) - set(ARTIFACTS_ALL))
+if bad:
+    raise SystemExit("Unknown name(s) in {}.artifacts: {} (valid: {})".format(
+        SECTION, bad, list(ARTIFACTS_ALL)))
+want = set(artifacts)
+
+VIS_MODES = ("panels", "overlay", "none")
+vis_mode = cfg["vis_mode"] if "vis_mode" in cfg else "panels"
+if vis_mode not in VIS_MODES:
+    raise SystemExit("{}.vis_mode must be one of {}".format(SECTION, VIS_MODES))
+
 set_conv_dir(cfg.conv_dir)
 
 if cfg.split == "test" and not cfg.allow_test:
-    raise SystemExit("Refusing to evaluate on 'test': set eval_baseline.allow_test: true only after the "
-                     "final protocol is agreed (test must never be used to select epochs/hyper-parameters).")
+    raise SystemExit("Refusing to evaluate on 'test': set {}.allow_test: true only after the "
+                     "final protocol is agreed (test must never be used to select "
+                     "epochs/hyper-parameters).".format(SECTION))
 
 os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
 os.environ["CUDA_VISIBLE_DEVICES"] = str(cfg.gpu)
@@ -57,9 +98,14 @@ if not torch.cuda.is_available():
 out_dir = cfg.output_dir
 vis_dir = os.path.join(out_dir, "visualizations")
 plot_dir = os.path.join(out_dir, "plots")
-dens_dir = os.path.join(out_dir, "pred_density_{}_{}".format(cfg.model_name, cfg.split))  # *.npy -> gitignored
-for d in (out_dir, vis_dir, plot_dir, dens_dir):
-    os.makedirs(d, exist_ok=True)
+dens_dir = os.path.join(out_dir, "pred_density_{}_{}".format(cfg.model_name, cfg.split))
+os.makedirs(out_dir, exist_ok=True)
+if "visualizations" in want:
+    os.makedirs(vis_dir, exist_ok=True)
+if "plots" in want:
+    os.makedirs(plot_dir, exist_ok=True)
+if "pred_density" in want:
+    os.makedirs(dens_dir, exist_ok=True)
 
 data_path = cfg.data_path
 anno_file = data_path + cfg.anno_file
@@ -92,7 +138,7 @@ im_ids = list(data_split[cfg.split])
 # model
 # ----------------------------------------------------------------------------
 backbone = load_checkpoint(cfg.backbone_ckpt).cuda().eval()
-regressor = DensityRegressor(10, pool="mean")
+regressor = build_regressor(cfg)
 regressor.load_state_dict(load_checkpoint(cfg.regressor_ckpt))
 regressor.cuda().eval()
 for p in list(backbone.parameters()) + list(regressor.parameters()):
@@ -111,7 +157,6 @@ def load_image(im_id):
 
 def sync():
     torch.cuda.synchronize()
-
 
 # ----------------------------------------------------------------------------
 # pass A: accuracy + end-to-end timing (same work per image as test.py, minus plotting)
@@ -133,7 +178,9 @@ for im_id in tqdm(im_ids, desc="pass A (accuracy + e2e timing)"):
     t_e2e.append(t2 - t0)
     t_model_disk.append(t2 - t1)
     tensors[im_id] = img.cpu()
-    np.save(os.path.join(dens_dir, im_id.split(".")[0] + ".npy"), out[0, 0].cpu().numpy().astype(np.float32))
+    if "pred_density" in want:
+        np.save(os.path.join(dens_dir, im_id.split(".")[0] + ".npy"),
+                out[0, 0].cpu().numpy().astype(np.float32))
     gt = int(dots.shape[0])
     err = pred - gt
     rows.append({"image_id": im_id, "gt_count": gt, "pred_count": pred, "error": err,
@@ -170,7 +217,7 @@ np.load = _orig_np_load
 max_pass_diff = float(np.max(np.abs(np.array(pred_check) - np.array([r["pred_count"] for r in rows]))))
 
 # ----------------------------------------------------------------------------
-# metrics
+# metrics (always computed; written only if "metrics" is in artifacts)
 # ----------------------------------------------------------------------------
 def count_metrics(rs):
     e = np.array([r["error"] for r in rs])
@@ -210,6 +257,8 @@ within_dup_groups = [g for g in by_hash.values() if len(g) > 1 and all(split_of[
 metrics = {
     "model": cfg.model_name,
     "split": cfg.split,
+    "artifacts": sorted(want),
+    "vis_mode": vis_mode if "visualizations" in want else None,
     "all_images": count_metrics(rows),
     "excluding_images_duplicated_in_another_split": {
         "excluded": cross_dup, **count_metrics([r for r in rows if r["image_id"] not in cross_dup])},
@@ -252,32 +301,38 @@ try:
 except Exception:
     metrics["environment"]["nvidia_smi"] = None
 
-with open(os.path.join(out_dir, "per_image_errors{}.csv".format(cfg.file_suffix)), "w", newline="") as f:
-    w = csv.DictWriter(f, fieldnames=["image_id", "gt_count", "pred_count", "error", "abs_error", "rel_error"])
-    w.writeheader()
-    for r in rows:
-        w.writerow({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
-with open(os.path.join(out_dir, "metrics{}.json".format(cfg.file_suffix)), "w") as f:
-    json.dump(metrics, f, indent=2)
+if "csv" in want:
+    with open(os.path.join(out_dir, "per_image_errors{}.csv".format(cfg.file_suffix)), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["image_id", "gt_count", "pred_count", "error", "abs_error", "rel_error"])
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
+if "metrics" in want:
+    with open(os.path.join(out_dir, "metrics{}.json".format(cfg.file_suffix)), "w") as f:
+        json.dump(metrics, f, indent=2)
 save_config(cfg, os.path.join(out_dir, "eval_config.resolved{}.yaml".format(cfg.file_suffix)))
 
 # ----------------------------------------------------------------------------
 # plots
 # ----------------------------------------------------------------------------
-g = np.array([r["gt_count"] for r in rows]); p = np.array([r["pred_count"] for r in rows])
-fig, ax = plt.subplots(1, 2, figsize=(11, 4.5))
-ax[0].scatter(g, p, s=18)
-lim = [0, max(g.max(), p.max()) * 1.05]
-ax[0].plot(lim, lim, "k--", lw=1); ax[0].set_xlim(lim); ax[0].set_ylim(lim)
-ax[0].set_xlabel("GT count"); ax[0].set_ylabel("Predicted count")
-ax[0].set_title("{} / {}: MAE {:.2f}, RMSE {:.2f}".format(cfg.model_name, cfg.split,
-                metrics["all_images"]["MAE"], metrics["all_images"]["RMSE"]))
-ax[1].hist(p - g, bins=20); ax[1].axvline(0, color="k", lw=1)
-ax[1].set_xlabel("pred - GT"); ax[1].set_ylabel("images"); ax[1].set_title("Signed error")
-fig.tight_layout(); fig.savefig(os.path.join(plot_dir, "pred_vs_gt_{}.png".format(cfg.split)), dpi=120); plt.close(fig)
+if "plots" in want:
+    g = np.array([r["gt_count"] for r in rows]); p = np.array([r["pred_count"] for r in rows])
+    fig, ax = plt.subplots(1, 2, figsize=(11, 4.5))
+    ax[0].scatter(g, p, s=18)
+    lim = [0, max(g.max(), p.max()) * 1.05]
+    ax[0].plot(lim, lim, "k--", lw=1); ax[0].set_xlim(lim); ax[0].set_ylim(lim)
+    ax[0].set_xlabel("GT count"); ax[0].set_ylabel("Predicted count")
+    ax[0].set_title("{} / {}: MAE {:.2f}, RMSE {:.2f}".format(cfg.model_name, cfg.split,
+                    metrics["all_images"]["MAE"], metrics["all_images"]["RMSE"]))
+    ax[1].hist(p - g, bins=20); ax[1].axvline(0, color="k", lw=1)
+    ax[1].set_xlabel("pred - GT"); ax[1].set_ylabel("images"); ax[1].set_title("Signed error")
+    fig.tight_layout(); fig.savefig(os.path.join(plot_dir, "pred_vs_gt_{}.png".format(cfg.split)), dpi=120)
+    plt.close(fig)
 
 # ----------------------------------------------------------------------------
-# visualizations: image | GT density (display only) | predicted density | GT vs pred
+# visualizations
+#   panels  -> image | GT density (display only) | predicted density | GT vs pred
+#   overlay  -> <im_id>_myout.png for every image, same style as test.py
 # ----------------------------------------------------------------------------
 def pick(rows, n):
     """3 best + 3 worst by |error|, rest spread over the GT-count range (deterministic)."""
@@ -303,34 +358,45 @@ def render_gt_density(dots, H, W, orig_hw, sigma):
     return cv2.GaussianBlur(dm, (0, 0), sigma)
 
 
-for r in pick(rows, int(cfg.n_vis)):
-    im_id = r["image_id"]
-    img = tensors[im_id]
-    with torch.no_grad():
-        dens = forward(img.cuda())[0, 0].cpu().numpy()
-    H, W = dens.shape
-    gt_d = render_gt_density(np.array(annotations[im_id]["points"], float), H, W, (720, 1280), cfg.vis_sigma)
-    rgb = denormalize(img).permute(1, 2, 0).clamp(0, 1).numpy()
-    vmax = max(gt_d.max(), dens.max())
-    fig, ax = plt.subplots(1, 4, figsize=(24, 4.6), gridspec_kw={"width_ratios": [1, 1, 1, 0.55]})
-    ax[0].imshow(rgb); ax[0].set_title("{} ({}x{})".format(im_id, W, H)); ax[0].axis("off")
-    ax[1].imshow(gt_d, cmap="jet", vmin=0, vmax=vmax); ax[1].axis("off")
-    ax[1].set_title("GT density (display only, sigma={}px)\nsum={:.1f}".format(cfg.vis_sigma, gt_d.sum()))
-    im = ax[2].imshow(dens, cmap="jet", vmin=0, vmax=vmax); ax[2].axis("off")
-    ax[2].set_title("Predicted density\nsum={:.1f}".format(r["pred_count"]))
-    fig.colorbar(im, ax=ax[2], fraction=0.035)
-    ax[3].bar(["GT", "Pred"], [r["gt_count"], r["pred_count"]], color=["#4c78a8", "#e45756"])
-    for i, v in enumerate([r["gt_count"], r["pred_count"]]):
-        ax[3].text(i, v, "{:.1f}".format(v), ha="center", va="bottom")
-    ax[3].set_title("err {:+.1f} (|e|={:.1f}, {:.1f}%)".format(r["error"], r["abs_error"], 100 * r["rel_error"]))
-    ax[3].set_ylim(0, max(r["gt_count"], r["pred_count"]) * 1.15)
-    fig.tight_layout()
-    fig.savefig(os.path.join(vis_dir, "{}_{}_{}.png".format(cfg.model_name, cfg.split, im_id.split(".")[0])), dpi=90)
-    plt.close(fig)
+if "visualizations" in want and vis_mode == "panels":
+    for r in pick(rows, int(cfg.n_vis)):
+        im_id = r["image_id"]
+        img = tensors[im_id]
+        with torch.no_grad():
+            dens = forward(img.cuda())[0, 0].cpu().numpy()
+        H, W = dens.shape
+        gt_d = render_gt_density(np.array(annotations[im_id]["points"], float), H, W, (720, 1280), cfg.vis_sigma)
+        rgb = denormalize(img).permute(1, 2, 0).clamp(0, 1).numpy()
+        vmax = max(gt_d.max(), dens.max())
+        fig, ax = plt.subplots(1, 4, figsize=(24, 4.6), gridspec_kw={"width_ratios": [1, 1, 1, 0.55]})
+        ax[0].imshow(rgb); ax[0].set_title("{} ({}x{})".format(im_id, W, H)); ax[0].axis("off")
+        ax[1].imshow(gt_d, cmap="jet", vmin=0, vmax=vmax); ax[1].axis("off")
+        ax[1].set_title("GT density (display only, sigma={}px)\nsum={:.1f}".format(cfg.vis_sigma, gt_d.sum()))
+        im = ax[2].imshow(dens, cmap="jet", vmin=0, vmax=vmax); ax[2].axis("off")
+        ax[2].set_title("Predicted density\nsum={:.1f}".format(r["pred_count"]))
+        fig.colorbar(im, ax=ax[2], fraction=0.035)
+        ax[3].bar(["GT", "Pred"], [r["gt_count"], r["pred_count"]], color=["#4c78a8", "#e45756"])
+        for i, v in enumerate([r["gt_count"], r["pred_count"]]):
+            ax[3].text(i, v, "{:.1f}".format(v), ha="center", va="bottom")
+        ax[3].set_title("err {:+.1f} (|e|={:.1f}, {:.1f}%)".format(r["error"], r["abs_error"], 100 * r["rel_error"]))
+        ax[3].set_ylim(0, max(r["gt_count"], r["pred_count"]) * 1.15)
+        fig.tight_layout()
+        fig.savefig(os.path.join(vis_dir, "{}_{}_{}.png".format(cfg.model_name, cfg.split, im_id.split(".")[0])), dpi=90)
+        plt.close(fig)
+
+if "visualizations" in want and vis_mode == "overlay":
+    # same artifact as test.py: <output_dir>/visualizations/<im_id>_myout.png, one per image
+    for im_id in tqdm(im_ids, desc="overlay visualizations"):
+        img = tensors[im_id]
+        with torch.no_grad():
+            out = forward(img.cuda())
+        dots = np.array(annotations[im_id]["points"], float)
+        visualize(img, out.detach().cpu(),
+                  os.path.join(vis_dir, "{}_myout.png".format(os.path.splitext(im_id)[0])), dots)
 
 a = metrics["all_images"]; t = metrics["timing"]
-print("\n[{}] split={}  n={}  MAE={:.2f}  RMSE={:.2f}  bias={:+.2f}".format(
-    cfg.model_name, cfg.split, a["n_images"], a["MAE"], a["RMSE"], a["mean_signed_error_bias"]))
+print("\n[{}] split={}  section={}  n={}  MAE={:.2f}  RMSE={:.2f}  bias={:+.2f}".format(
+    cfg.model_name, cfg.split, SECTION, a["n_images"], a["MAE"], a["RMSE"], a["mean_signed_error_bias"]))
 b = metrics["excluding_images_duplicated_in_another_split"]
 print("  excluding cross-split duplicates {}: n={} MAE={:.2f} RMSE={:.2f}".format(
     b["excluded"], b["n_images"], b["MAE"], b["RMSE"]))
@@ -338,4 +404,7 @@ for k in ("end_to_end_incl_jpeg_decode_resize_kernel_disk_reads",
           "model_only_gpu_synchronized_kernels_read_from_disk_per_image",
           "model_only_gpu_synchronized_kernels_cached_in_ram"):
     print("  {:62s} {:7.1f} ms  {:6.2f} FPS".format(k, t[k]["ms_per_image_mean"], t[k]["fps_from_mean"]))
+print("  artifacts: {} | vis_mode: {}".format(
+    ", ".join(sorted(want)) if want else "(none)",
+    vis_mode if "visualizations" in want else "-"))
 print("  outputs ->", out_dir)

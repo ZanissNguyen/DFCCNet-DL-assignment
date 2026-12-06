@@ -17,7 +17,8 @@ from pathlib import Path
 from config import DEFAULT_CONFIG, REPO_ROOT, _read, load_config
 
 SCRIPT = {"train": "train.py", "test": "test.py", "generate_conv": "generate_conv.py", "density_show": "density_show.py",
-          "generate_density": "generate_density.py", "eval_baseline": "eval_baseline.py", "error_analysis": "analyze_errors.py",
+          "generate_density": "generate_density.py", "evaluation": "evaluation.py", "eval_baseline": "evaluation.py",
+          "error_analysis": "analyze_errors.py",
           "compare_models": "compare_models.py", "plot_curves": "plot_curves.py", "gt_density": "probe_gt_density.py"}
 default = _read(DEFAULT_CONFIG)
 accessed = {s: set(re.findall(r"\bcfg\.([A-Za-z_]\w*)", (REPO_ROOT / f).read_text(encoding="utf-8"))) for s, f in SCRIPT.items()}

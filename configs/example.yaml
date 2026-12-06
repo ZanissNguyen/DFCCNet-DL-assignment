@@ -8,6 +8,7 @@
 #     python generate_conv.py --config configs/example.yaml
 #     python train.py         --config configs/example.yaml
 #     python test.py          --config configs/example.yaml
+#     python evaluation.py    --config configs/example.yaml
 #     python density_show.py  --config configs/example.yaml
 #
 # --------------------------------------------------------------------------
@@ -17,8 +18,9 @@
 #
 #     section:                 # các section hợp lệ (KHÔNG thêm/bớt tên section):
 #       key: value             #   common | generate_conv | train | test | density_show | generate_density
-#                              #   (+ section của công cụ đánh giá: eval_baseline | error_analysis | compare_models |
-#                              #    plot_curves | gt_density - xem MANUAL §9 và configs/baseline_eval.yaml)
+#                              #   (+ section của công cụ đánh giá: evaluation | error_analysis | compare_models |
+#                              #    plot_curves | gt_density - xem MANUAL §9 và configs/baseline_eval.yaml;
+#                              #    evaluation nhận thêm tên cũ eval_baseline cho config cũ)
 #       key2:
 #         sub: value           #   (repo này không dùng lồng sâu hơn 1 cấp)
 #
@@ -75,6 +77,17 @@ common:
   conv_dir: ./chicken/conv           # [string] 10 kernel .npy — generate_conv.py GHI vào đây,
                                      #   utils.extract_features() ĐỌC từ đây (cùng 1 chỗ)
   gpu: 0                             # [int >= 0] GPU id -> gán vào biến môi trường CUDA_VISIBLE_DEVICES
+
+  # --- kiến trúc decoder (regressor_factory.build_regressor đọc block này) ---
+  # architecture PHẢI khớp checkpoint; ./result/generate_density.pth là baseline
+  model:
+    architecture: baseline           # [baseline | enhanced] baseline = DensityRegressor (799,469 params)
+    input_channels: 10               # [int] số kênh đầu = số kernel sinh bởi generate_conv
+    pool: mean                       # [mean | max?] pooling cuối của decoder (repo dùng mean)
+    enhancement:                     # chỉ dùng khi architecture: enhanced
+      use_residual: true             # [bool]
+      use_multiscale: false          # [bool]
+      use_skip: true                 # [bool]
 
 
 # ===========================================================================
@@ -165,6 +178,31 @@ generate_density:
   out_dir: ~                         # [string | null] ~ = common.density_dir; hoặc tên thư mục con trong data_path
   splits: [train, val]               # [list] split cần sinh (test không bao giờ cần)
   overwrite: false                   # [bool] false = bỏ qua file đã có
+
+
+# ===========================================================================
+# SECTION 7 — evaluation: python evaluation.py --config <file>
+#   (thay eval_baseline.py cũ; nhận cả section tên cũ `eval_baseline:`)
+#   Muốn bớt file output -> rút tên khỏi `artifacts`; muốn không vẽ ảnh -> vis_mode: none
+# ===========================================================================
+evaluation:
+  model_name: baseline_pretrained   # [string] tag trong tên file + metrics "model"
+  split: val                        # [val | test] split dữ liệu ĐÁNH GIÁ; test cần allow_test
+  allow_test: false                 # [bool] false = từ chối split: test (test không được chọn model)
+  backbone_ckpt: ./result/backbone.pth          # [string] torch.save(model), đọc weights_only=False
+  regressor_ckpt: ./result/generate_density.pth # [string] state_dict decoder
+  output_dir: ./outputs/evaluation  # [string] script TỰ os.makedirs
+  file_suffix: ""                   # [string] thêm vào tên per_image_errors*/metrics* (vd: _finetuned)
+  warmup: 5                         # [int >= 0] N ảnh đầu loại khỏi thống kê thời gian
+  n_vis: 10                         # [int >= 0] vis_mode=panels: số ảnh vẽ
+  vis_sigma: 2.0                    # [float] sigma (px network-res) GT density CHỈ ĐỂ TRƯNG BÀY
+  artifacts: [metrics, csv, plots, visualizations, pred_density]
+                                     # [list con của: metrics | csv | plots | visualizations | pred_density]
+                                     #   chỉ những tên LIỆT KÊ mới được ghi; bỏ = không sinh file đó
+                                     #   (csv + pred_density là input của analyze_errors/compare_models;
+                                     #    eval_config.resolved*.yaml luôn được ghi - provenance)
+  vis_mode: panels                  # [panels | overlay | none] panels = n_vis ảnh 3 cột;
+                                     #   overlay = <im_id>_myout.png cho MỌI ảnh (kiểu test.py); none = không vẽ
 
 
 # ===========================================================================

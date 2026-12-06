@@ -4,7 +4,7 @@ Compare two evaluated models (A = baseline, B = fine-tuned) on the SAME split an
 
     python compare_models.py --config configs/finetuned_eval.yaml
 
-Inputs : per_image_errors CSVs, metrics JSONs (from eval_baseline.py), saved predicted density maps.
+Inputs : per_image_errors CSVs, metrics JSONs (from evaluation.py), saved predicted density maps.
 Outputs (under output_dir): metrics.json (side by side), compare_<A>_vs_<B>_<split>.json,
         plots/compare_*.png, visualizations/compare_*.png
 Statistics: paired sign-flip permutation test and bootstrap CI on the per-image change in |error|
