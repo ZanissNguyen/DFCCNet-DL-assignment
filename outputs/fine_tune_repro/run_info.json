@@ -1,0 +1,64 @@
+{
+  "best_epoch": 2,
+  "best_val_mae": 8.755200120269276,
+  "best_val_rmse": 12.118472303293514,
+  "epochs_run": 5,
+  "epochs_planned": 20,
+  "stopped_early": true,
+  "selection_split": "val",
+  "train_seconds": 813.4,
+  "best_ckpt": "fine_tune_density.pth",
+  "best_ckpt_sha256": "584e86d5666f51779dc0e66dd4474349385659e908e0929d0a7783c12ca85887",
+  "best_ckpt_contains": "DensityRegressor state_dict only (decoder weights; backbone NOT included)",
+  "init_backbone_ckpt": "./result/backbone.pth",
+  "init_backbone_sha256": "2bce107f0f58bb8ac80cf5d60aaf76f8b192211800ee4eb63c2cf13504c47d83",
+  "init_regressor_ckpt": "./result/generate_density.pth",
+  "init_regressor_sha256": "304bd5b4c69fcf87b4ac70e24fb1982d614a78aef73f9c73b37976c3f03a1b35",
+  "split_sha256": "5d9c50ac2ff19e0ff90d77afef9d2200fca3b32e62a372693949732f5c58d975",
+  "annotation_sha256": "341ab196f98f075cbc93de91a8a39c07aa70c183d1c9fed93a2e5f1a5e2c1d53",
+  "seed": 42,
+  "torch": "2.14.1+cu126",
+  "cuda": "12.6",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "python": "3.12.10",
+  "git_commit": "5d4f0e7",
+  "git_dirty": true,
+  "sanity": {
+    "backbone_sha256_initial": "bc64f8273ace0929fd3e476106d63110992db0a904f64f96a1272c69533a09bf",
+    "decoder_sha256_initial": "1f8345074c25cbd4a5b140795581d2efbd54458048c00a88dfe4a73ebae27aba",
+    "epoch0": {
+      "split": "val",
+      "val_mae": 9.045852317184698,
+      "val_rmse": 12.315852504195874
+    },
+    "grad_check": {
+      "output_shape": [
+        1,
+        1,
+        336,
+        600
+      ],
+      "gt_density_shape": [
+        1,
+        1,
+        336,
+        600
+      ],
+      "shapes_match": true,
+      "loss_finite": true,
+      "decoder_params": 10,
+      "decoder_params_with_finite_grad": 10,
+      "decoder_params_with_nonzero_grad": 10,
+      "backbone_params": 161,
+      "backbone_params_with_grad": 0,
+      "backbone_requires_grad_any": false,
+      "backbone_any_module_in_train_mode": false,
+      "optimizer_param_count": 799469,
+      "decoder_param_count": 799469
+    },
+    "backbone_sha256_final": "bc64f8273ace0929fd3e476106d63110992db0a904f64f96a1272c69533a09bf",
+    "backbone_unchanged": true,
+    "decoder_sha256_final": "10811a527d248371a247accf338f90facadc016f291105101ec5806f5a075e89",
+    "decoder_changed": true
+  }
+}

@@ -1,0 +1,37 @@
+common:
+  data_path: ./chicken/
+  images_dir: images
+  anno_file: chicken_annocation.json
+  split_file: Train_Test_Val_chicken.json
+  density_dir: annocation
+  conv_dir: ./chicken/conv
+  gpu: 0
+  model:
+    architecture: baseline
+    input_channels: 10
+    pool: mean
+    enhancement:
+      use_residual: false
+      use_multiscale: false
+      use_skip: false
+evaluation:
+  exp_id: B
+  slug: fine_tune
+  csv_name: fine_tune.csv
+  display_name: Fine-tuned Original Decoder
+  backbone_desc: Dense-Chicken pretrained (frozen)
+  decoder_desc: Original pretrained + fine-tune (epoch 2)
+  training_desc: Decoder-only fine-tune (LR 1e-8, adaptive GT)
+  role: Fine-tuning control
+  in_comparison: true
+  in_ablation: false
+  optional_if_missing: true
+  split: test
+  verify_val: true
+  allow_test: true
+  warmup_images: 5
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./outputs/fine_tune_repro/fine_tune_density.pth
+  expected_backbone_sha256: 2bce107f0f58bb8ac80cf5d60aaf76f8b192211800ee4eb63c2cf13504c47d83
+  stats_path: ./outputs/fine_tune_repro/stats.txt
+  output_root: ./outputs/evaluation

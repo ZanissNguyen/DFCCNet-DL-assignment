@@ -1,0 +1,45 @@
+common:
+  data_path: ./chicken/
+  images_dir: images
+  anno_file: chicken_annocation.json
+  split_file: Train_Test_Val_chicken.json
+  density_dir: annocation_imgnn
+  conv_dir: ./chicken/conv
+  gpu: 0
+  model:
+    architecture: baseline
+    input_channels: 10
+    pool: mean
+    enhancement:
+      use_residual: false
+      use_multiscale: false
+      use_skip: false
+train:
+  regressor_name: generate_density
+  output_dir: ./outputs/fine_tune_repro
+  eval_split: val
+  epochs: 20
+  learning_rate: 1.0e-08
+  extra_loss_weight: 1.0e-09
+  freeze_backbone: true
+  save_backbone: false
+  init_backbone_ckpt: ./result/backbone.pth
+  init_regressor_ckpt: ./result/generate_density.pth
+  step_size: 20
+  step_gamma: 0.9
+  patience: 15
+  min_delta: 0.01
+  seed: 42
+  deterministic: true
+  scheduler: cosine
+  cosine_eta_min: 0.0
+  eval_before_train: true
+  eval_train_at_epoch0: false
+  early_stop_patience: 3
+  early_stop_min_delta: 0.0
+  best_ckpt_name: fine_tune_density.pth
+  save_last: true
+  val_loss: true
+  max_train_images: null
+  empty_cache_each_step: false
+  allow_test_selection: false

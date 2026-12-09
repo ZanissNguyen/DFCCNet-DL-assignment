@@ -1,0 +1,38 @@
+common:
+  data_path: ./chicken/
+  images_dir: images
+  anno_file: chicken_annocation.json
+  split_file: Train_Test_Val_chicken.json
+  density_dir: annocation
+  conv_dir: ./chicken/conv
+  gpu: 0
+  model:
+    architecture: enhanced
+    input_channels: 10
+    pool: mean
+    enhancement:
+      use_residual: false
+      use_multiscale: true
+      use_skip: false
+evaluation:
+  exp_id: C
+  slug: enhance_multiscale
+  alias_csv_names:
+  - enhance.csv
+  csv_name: enhance_multiscale.csv
+  display_name: Enhanced Decoder (Multi-scale)
+  backbone_desc: Dense-Chicken pretrained (frozen)
+  decoder_desc: Enhanced (Multi-scale 3x3/5x5/7x7)
+  training_desc: Decoder trained from scratch (best Val MAE 9.41 @ ep 19)
+  role: Best Enhanced Decoder
+  in_comparison: true
+  in_ablation: true
+  split: test
+  verify_val: true
+  allow_test: true
+  warmup_images: 5
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./result/enhance/multiscale/enhanced_r0_m1.pth
+  expected_backbone_sha256: 2bce107f0f58bb8ac80cf5d60aaf76f8b192211800ee4eb63c2cf13504c47d83
+  stats_path: ./result/enhance/multiscale/stats.txt
+  output_root: ./outputs/evaluation
