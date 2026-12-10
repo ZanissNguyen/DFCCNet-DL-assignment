@@ -23,7 +23,6 @@ def build_regressor(cfg):
             pool=pool,
             use_residual=enhancement["use_residual"],
             use_multiscale=enhancement["use_multiscale"],
-            use_skip=enhancement["use_skip"]
         )
 
     raise ValueError(

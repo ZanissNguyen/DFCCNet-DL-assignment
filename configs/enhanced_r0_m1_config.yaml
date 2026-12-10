@@ -1,0 +1,65 @@
+common:
+  data_path: ./chicken/
+  anno_file: chicken_annocation.json
+  split_file: Train_Test_Val_chicken.json
+  conv_dir: chicken/conv/
+  density_dir: annocation/
+  gpu: 1
+  model:
+    architecture: enhanced
+    input_channels: 10
+    pool: mean
+    enhancement:
+      use_residual: false
+      use_multiscale: true
+train:
+  output_dir: ./outputs/enhanced_r0_m1
+  regressor_name: enhanced_r0_m1
+  eval_split: val
+  epochs: 50
+  learning_rate: 0.001
+  extra_loss_weight: 1.0e-09
+  freeze_backbone: true
+  save_backbone: false
+  init_backbone_ckpt: ./result/backbone.pth
+  seed: 42
+  deterministic: true
+  scheduler: cosine
+  cosine_eta_min: 1.0e-05
+  eval_before_train: true
+  eval_train_at_epoch0: false
+  early_stop_patience: 6
+  early_stop_min_delta: 0
+  best_ckpt_name: enhanced_r0_m1.pth
+  save_last: false
+  val_loss: false
+  empty_cache_each_step: true
+  allow_test_selection: false
+evaluation:
+  model_name: enhanced_r0_m1
+  split: val
+  allow_test: false
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./outputs/enhanced_r0_m1/enhanced_r0_m1.pth
+  output_dir: ./outputs/enhanced_r0_m1/showing
+  file_suffix: ''
+  warmup: 5
+  n_vis: 10
+  vis_sigma: 2.0
+  vis_mode: panels
+  artifacts:
+  - metrics
+  - csv
+  - plots
+  - visualizations
+  - pred_density
+error_analysis:
+  model_name: enhanced_r0_m1
+  split: val
+  csv: /kaggle/working/repo/showing/enhanced_r0_m1/per_image_errors.csv
+  density_dir: /kaggle/working/repo/showing/enhanced_r0_m1/pred_density_enhanced_r0_m1_val
+  output_dir: /kaggle/working/repo/showing/enhanced_r0_m1
+  topk: 8
+  n_gallery: 5
+  n_gallery_rel: 3
+  vis_sigma: 2.0

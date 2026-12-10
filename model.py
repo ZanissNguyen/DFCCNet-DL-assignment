@@ -165,7 +165,6 @@ class DensityRegressorEnhance(nn.Module):
         pool='mean',
         use_residual=False,
         use_multiscale=False,
-        use_skip=False,
     ):
         super().__init__()
 
@@ -173,7 +172,6 @@ class DensityRegressorEnhance(nn.Module):
 
         self.use_residual = use_residual
         self.use_multiscale = use_multiscale
-        self.use_skip = use_skip
 
         # ----------------------------------------------------
         # Stage 1: Feature extraction
@@ -195,23 +193,17 @@ class DensityRegressorEnhance(nn.Module):
 
         self.up2 = nn.Conv2d(196, 128, 5, padding=2)
 
-        self.skip2 = nn.Conv2d(196, 128, 1)
-
         # ----------------------------------------------------
         # Stage 3: 128 -> 64
         # ----------------------------------------------------
 
         self.up3 = nn.Conv2d(128, 64, 3, padding=1)
 
-        self.skip3 = nn.Conv2d(128, 64, 1)
-
         # ----------------------------------------------------
         # Stage 4: 64 -> 32
         # ----------------------------------------------------
 
         self.up4 = nn.Conv2d(64, 32, 1)
-
-        self.skip4 = nn.Conv2d(64, 32, 1)
 
         # ----------------------------------------------------
         # Optional residual blocks
@@ -260,9 +252,6 @@ class DensityRegressorEnhance(nn.Module):
         # Stage 2
         x2 = self.up2(self.upsample(x1))
 
-        if self.use_skip:
-            skip = self.skip2(self.upsample(x1))
-            x2 = x2 + skip
 
         x2 = F.relu(x2, inplace=True)
 
@@ -272,10 +261,6 @@ class DensityRegressorEnhance(nn.Module):
         # Stage 3
         x3 = self.up3(self.upsample(x2))
 
-        if self.use_skip:
-            skip = self.skip3(self.upsample(x2))
-            x3 = x3 + skip
-
         x3 = F.relu(x3, inplace=True)
 
         if self.use_residual:
@@ -283,10 +268,6 @@ class DensityRegressorEnhance(nn.Module):
 
         # Stage 4
         x4 = self.up4(self.upsample(x3))
-
-        if self.use_skip:
-            skip = self.skip4(self.upsample(x3))
-            x4 = x4 + skip
 
         x4 = F.relu(x4, inplace=True)
 

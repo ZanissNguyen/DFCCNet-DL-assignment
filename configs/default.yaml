@@ -39,7 +39,6 @@ common:
     enhancement:                   # chỉ dùng khi architecture: enhanced
       use_residual: true
       use_multiscale: false
-      use_skip: true
 
 # --------------------------------------------------------------------------
 # python generate_conv.py -c configs/default.yaml

@@ -67,6 +67,11 @@ def extract_features(feature_model, image, feat_map_keys=['map3', 'map4']):
     # 10 kernel sinh bởi generate_conv.py (đổi chỗ lấy qua config: common.conv_dir)
     def _kernel(name):
         return torch.tensor(np.load(os.path.join(CONV_DIR, name + '.npy'))).cuda()
+        # for cpu run
+        # return torch.tensor(
+        #     np.load(os.path.join(CONV_DIR, (name + '.npy'))),
+        #     dtype=torch.float32
+        # ).to(image.device)
 
     map3_conv = _kernel('map3_conv')
     map4_conv = _kernel('map4_conv')

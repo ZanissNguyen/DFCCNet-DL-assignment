@@ -87,7 +87,6 @@ common:
     enhancement:                     # chỉ dùng khi architecture: enhanced
       use_residual: true             # [bool]
       use_multiscale: false          # [bool]
-      use_skip: true                 # [bool]
 
 
 # ===========================================================================
