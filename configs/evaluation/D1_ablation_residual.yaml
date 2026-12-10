@@ -1,0 +1,37 @@
+# Experiment D1 (Ablation) — Enhanced Decoder with Residual Blocks Only
+common:
+  model:
+    architecture: enhanced
+    input_channels: 10
+    pool: mean
+    enhancement:
+      use_residual: true
+      use_multiscale: false
+      use_skip: false
+
+test:
+  output_dir: ./outputs/evaluation/per_model/enhance_residual
+  eval_split: test
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./result/enhance/residual/enhanced_r1_m0.pth
+
+evaluation:
+  exp_id: D1
+  slug: enhance_residual
+  csv_name: enhance_residual.csv
+  display_name: "Enhanced Decoder (Residual Only)"
+  backbone_desc: "Dense-Chicken pretrained (frozen)"
+  decoder_desc: "Enhanced (4x ResidualBlock)"
+  training_desc: "Decoder trained from scratch (best Val MAE 13.14 @ ep 3)"
+  role: "Ablation: +Residual"
+  in_comparison: false
+  in_ablation: true
+  split: test
+  verify_val: true
+  allow_test: true
+  warmup_images: 5
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./result/enhance/residual/enhanced_r1_m0.pth
+  expected_backbone_sha256: "2bce107f0f58bb8ac80cf5d60aaf76f8b192211800ee4eb63c2cf13504c47d83"
+  stats_path: ./result/enhance/residual/stats.txt
+  output_root: ./outputs/evaluation

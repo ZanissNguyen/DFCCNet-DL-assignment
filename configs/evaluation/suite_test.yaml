@@ -1,0 +1,16 @@
+# Master Evaluation Suite Config — Runs all configured experiments under one unified GPU session & protocol
+evaluation:
+  suite_configs:
+    - configs/evaluation/A_baseline.yaml
+    - configs/evaluation/B_finetune.yaml
+    - configs/evaluation/C_enhance_multiscale.yaml
+    - configs/evaluation/D1_ablation_residual.yaml
+    - configs/evaluation/D2_ablation_both.yaml
+  output_root: ./outputs/evaluation
+  split: test
+  verify_val: true
+  allow_test: true
+  warmup_images: 5
+  vis_sigma: 4.0
+  bootstrap_samples: 10000
+  random_seed: 42
