@@ -1,124 +1,124 @@
 image_id,gt_count,pred_count,signed_error,abs_error,rel_error,count_group,paper_density_level,brightness_group,crowding_proxy_group,mean_3nn_px,cross_split_duplicate,within_split_duplicate_secondary,quality_flags,model_cached_ms,model_disk_ms,e2e_ms
-478.jpg,44,51.40306,7.40306,7.40306,0.16825,<100,Level 1 (<100),High,Low Crowding (Loose NN),82.528,False,False,json_old_filename,249.3646,248.5072,259.9119
-479.jpg,60,53.06581,-6.93419,6.93419,0.11557,<100,Level 1 (<100),Medium,Medium Crowding,66.401,False,False,json_old_filename,243.8588,247.9255,261.5641
-480.jpg,39,38.15028,-0.84972,0.84972,0.02179,<100,Level 1 (<100),High,Low Crowding (Loose NN),110.883,False,False,json_old_filename,244.732,256.2349,272.8969
-481.jpg,43,40.74278,-2.25722,2.25722,0.05249,<100,Level 1 (<100),High,Low Crowding (Loose NN),92.276,False,False,json_old_filename,245.191,246.6541,258.5821
-482.jpg,118,106.46803,-11.53197,11.53197,0.09773,100-120,Level 2 (100-200),Low,Low Crowding (Loose NN),68.651,False,False,json_old_filename,243.8362,247.9492,259.7227
-483.jpg,117,95.75908,-21.24092,21.24092,0.18155,100-120,Level 2 (100-200),Low,Low Crowding (Loose NN),69.153,False,False,json_old_filename,246.3982,252.6583,280.103
-484.jpg,38,34.45605,-3.54395,3.54395,0.09326,<100,Level 1 (<100),High,Low Crowding (Loose NN),74.692,False,False,json_old_filename,243.1746,257.8208,279.7423
-485.jpg,64,51.11194,-12.88806,12.88806,0.20138,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),72.067,False,False,json_old_filename,249.5909,260.5894,292.1887
-486.jpg,97,78.19075,-18.80925,18.80925,0.19391,<100,Level 1 (<100),Low,Low Crowding (Loose NN),68.232,False,False,json_old_filename,249.1542,256.9092,288.6378
-487.jpg,63,54.11546,-8.88454,8.88454,0.14102,<100,Level 1 (<100),Low,Low Crowding (Loose NN),81.015,False,False,json_old_filename,256.2889,258.3872,281.6643
-488.jpg,54,53.63655,-0.36345,0.36345,0.00673,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),94.958,False,False,json_old_filename,245.7654,253.8611,281.7463
-489.jpg,133,128.63541,-4.36459,4.36459,0.03282,>120,Level 2 (100-200),Medium,Medium Crowding,66.052,False,False,json_old_filename,245.0684,257.9951,284.267
-490.jpg,44,52.52951,8.52951,8.52951,0.19385,<100,Level 1 (<100),High,Low Crowding (Loose NN),97.821,False,False,json_old_filename,244.7541,245.8458,263.1894
-491.jpg,38,42.78142,4.78142,4.78142,0.12583,<100,Level 1 (<100),High,Low Crowding (Loose NN),77.966,False,False,json_old_filename,242.6438,245.2154,263.5913
-492.jpg,125,114.6631,-10.3369,10.3369,0.0827,>120,Level 2 (100-200),Medium,Medium Crowding,56.175,False,False,json_old_filename,245.1249,246.8099,268.4135
-493.jpg,135,127.7413,-7.2587,7.2587,0.05377,>120,Level 2 (100-200),Medium,Medium Crowding,54.694,False,False,json_old_filename,244.3155,247.5598,267.6824
-494.jpg,131,132.09885,1.09885,1.09885,0.00839,>120,Level 2 (100-200),High,Medium Crowding,62.399,False,False,json_old_filename,243.6104,245.3269,262.2303
-495.jpg,113,133.05986,20.05986,20.05986,0.17752,100-120,Level 2 (100-200),High,Medium Crowding,63.119,False,False,json_old_filename,242.7241,244.3127,263.7609
-496.jpg,125,130.6741,5.6741,5.6741,0.04539,>120,Level 2 (100-200),High,Medium Crowding,59.972,False,False,json_old_filename,244.9761,245.1214,265.5169
-497.jpg,72,72.60321,0.60321,0.60321,0.00838,<100,Level 1 (<100),High,Low Crowding (Loose NN),80.93,False,False,json_old_filename,244.5342,246.9909,263.9865
-498.jpg,107,100.81802,-6.18198,6.18198,0.05778,100-120,Level 2 (100-200),High,Medium Crowding,61.104,False,False,json_old_filename,254.747,247.7747,265.4923
-499.jpg,105,98.55791,-6.44209,6.44209,0.06135,100-120,Level 2 (100-200),High,Medium Crowding,61.745,False,False,json_old_filename,244.8772,246.6995,264.0114
-500.jpg,64,57.96918,-6.03082,6.03082,0.09423,<100,Level 1 (<100),High,Low Crowding (Loose NN),76.775,False,False,json_old_filename,245.0692,246.1197,266.1585
-501.jpg,106,89.87239,-16.12761,16.12761,0.15215,100-120,Level 2 (100-200),High,Medium Crowding,55.464,False,False,json_old_filename,242.5035,245.792,264.7488
-502.jpg,80,86.30428,6.30428,6.30428,0.0788,<100,Level 1 (<100),High,Medium Crowding,58.098,False,False,json_old_filename,254.3558,243.3728,262.7249
-503.jpg,108,104.90837,-3.09163,3.09163,0.02863,100-120,Level 2 (100-200),High,Medium Crowding,61.232,False,False,json_old_filename,255.1439,259.0207,292.9145
-504.jpg,54,42.08759,-11.91241,11.91241,0.2206,<100,Level 1 (<100),High,Low Crowding (Loose NN),72.667,False,False,json_old_filename,247.7772,248.1336,271.4303
-505.jpg,104,97.11928,-6.88072,6.88072,0.06616,100-120,Level 2 (100-200),High,Medium Crowding,61.436,False,False,json_old_filename,253.5739,251.081,284.9687
-506.jpg,182,179.87109,-2.12891,2.12891,0.0117,>120,Level 2 (100-200),Medium,Medium Crowding,46.699,False,False,json_old_filename,243.2968,252.1054,274.1544
-507.jpg,116,106.40147,-9.59853,9.59853,0.08275,100-120,Level 2 (100-200),High,Medium Crowding,42.231,False,False,json_old_filename,242.4185,248.4924,276.9468
-508.jpg,191,168.41656,-22.58344,22.58344,0.11824,>120,Level 2 (100-200),Medium,Medium Crowding,46.631,False,False,json_old_filename,252.1481,252.1208,281.077
-509.jpg,303,299.69177,-3.30823,3.30823,0.01092,>120,Level 3 (>200),Medium,High Crowding (Tight NN),38.35,False,False,json_old_filename,249.8257,251.7885,282.7458
-510.jpg,190,180.11113,-9.88887,9.88887,0.05205,>120,Level 2 (100-200),Medium,High Crowding (Tight NN),30.176,False,False,json_old_filename,247.5067,249.1876,277.3302
-511.jpg,265,237.24431,-27.75569,27.75569,0.10474,>120,Level 3 (>200),High,High Crowding (Tight NN),30.461,False,False,json_old_filename,247.8948,262.6717,303.1938
-512.jpg,250,236.85172,-13.14828,13.14828,0.05259,>120,Level 3 (>200),Medium,High Crowding (Tight NN),39.404,False,False,json_old_filename,250.2668,249.1641,272.5201
-513.jpg,270,221.58301,-48.41699,48.41699,0.17932,>120,Level 3 (>200),Low,High Crowding (Tight NN),28.04,False,False,json_old_filename,243.9869,249.5528,274.2709
-514.jpg,296,263.45966,-32.54034,32.54034,0.10993,>120,Level 3 (>200),High,High Crowding (Tight NN),32.979,False,False,json_old_filename,245.6283,250.8659,278.009
-515.jpg,297,268.60925,-28.39075,28.39075,0.09559,>120,Level 3 (>200),High,Medium Crowding,40.752,False,False,json_old_filename,243.4792,248.4277,275.0056
-516.jpg,178,169.50453,-8.49547,8.49547,0.04773,>120,Level 2 (100-200),Low,Medium Crowding,44.382,False,False,json_old_filename,253.4098,252.6401,279.6502
-517.jpg,187,149.2563,-37.7437,37.7437,0.20184,>120,Level 2 (100-200),High,High Crowding (Tight NN),27.735,False,False,json_old_filename,242.3912,248.8287,279.3662
-518.jpg,316,298.23822,-17.76178,17.76178,0.05621,>120,Level 3 (>200),Medium,High Crowding (Tight NN),38.351,False,False,json_old_filename,245.9329,250.3385,273.8916
-519.jpg,260,247.33051,-12.66949,12.66949,0.04873,>120,Level 3 (>200),High,High Crowding (Tight NN),32.264,False,False,json_old_filename,242.5469,248.4252,267.1863
-520.jpg,217,198.45847,-18.54153,18.54153,0.08544,>120,Level 3 (>200),High,High Crowding (Tight NN),28.695,False,False,json_old_filename,248.4511,258.4368,283.7118
-521.jpg,274,218.39066,-55.60934,55.60934,0.20295,>120,Level 3 (>200),Medium,High Crowding (Tight NN),40.186,False,False,json_old_filename,243.4573,249.6206,278.4414
-522.jpg,265,212.06152,-52.93848,52.93848,0.19977,>120,Level 3 (>200),High,High Crowding (Tight NN),28.927,False,False,json_old_filename,245.2836,249.7817,276.3831
-523.jpg,276,231.33002,-44.66998,44.66998,0.16185,>120,Level 3 (>200),Medium,High Crowding (Tight NN),30.968,False,False,json_old_filename,251.266,250.6226,275.9651
-524.jpg,328,263.23737,-64.76263,64.76263,0.19745,>120,Level 3 (>200),Medium,High Crowding (Tight NN),29.536,False,False,json_old_filename,250.7887,249.0141,274.5384
-525.jpg,188,169.98622,-18.01378,18.01378,0.09582,>120,Level 2 (100-200),Medium,High Crowding (Tight NN),29.105,False,False,json_old_filename,245.0761,494.0362,517.4243
-526.jpg,120,109.26389,-10.73611,10.73611,0.08947,100-120,Level 2 (100-200),Low,Medium Crowding,53.168,False,False,json_old_filename,246.0251,250.5378,273.2811
-527.jpg,285,291.74829,6.74829,6.74829,0.02368,>120,Level 3 (>200),High,High Crowding (Tight NN),31.804,False,False,json_old_filename,248.9804,252.8354,277.9725
-528.jpg,326,253.07565,-72.92435,72.92435,0.22369,>120,Level 3 (>200),High,High Crowding (Tight NN),33.806,False,False,json_old_filename,244.2903,254.576,280.1082
-529.jpg,369,303.12262,-65.87738,65.87738,0.17853,>120,Level 3 (>200),Medium,High Crowding (Tight NN),31.042,False,False,json_old_filename,256.4938,249.7495,274.7311
-530.jpg,306,234.97955,-71.02045,71.02045,0.23209,>120,Level 3 (>200),Medium,High Crowding (Tight NN),34.038,False,False,json_old_filename,242.9084,248.8005,273.6167
-531.jpg,330,279.88617,-50.11383,50.11383,0.15186,>120,Level 3 (>200),High,High Crowding (Tight NN),28.983,False,False,json_old_filename,252.5771,252.9694,277.233
-532.jpg,316,298.23822,-17.76178,17.76178,0.05621,>120,Level 3 (>200),Medium,High Crowding (Tight NN),38.351,False,True,json_old_filename,262.6029,249.7684,273.5286
-533.jpg,328,281.89948,-46.10052,46.10052,0.14055,>120,Level 3 (>200),Medium,High Crowding (Tight NN),37.576,False,False,json_old_filename,243.883,251.9259,277.6842
-534.jpg,262,214.45268,-47.54732,47.54732,0.18148,>120,Level 3 (>200),High,High Crowding (Tight NN),28.986,False,False,json_old_filename,245.0548,249.005,272.7528
-535.jpg,334,250.05411,-83.94589,83.94589,0.25134,>120,Level 3 (>200),High,High Crowding (Tight NN),33.894,False,False,json_old_filename,243.97,254.683,278.715
-536.jpg,344,322.20367,-21.79633,21.79633,0.06336,>120,Level 3 (>200),High,High Crowding (Tight NN),37.425,False,False,json_old_filename,242.6618,252.1957,275.9635
-537.jpg,227,214.03441,-12.96559,12.96559,0.05712,>120,Level 3 (>200),Low,Medium Crowding,45.817,False,False,json_old_filename,244.0226,249.0686,272.4282
-538.jpg,313,259.60669,-53.39331,53.39331,0.17059,>120,Level 3 (>200),Medium,High Crowding (Tight NN),30.304,False,False,json_old_filename,245.3742,252.4294,279.6698
-539.jpg,386,297.29703,-88.70297,88.70297,0.2298,>120,Level 3 (>200),Medium,High Crowding (Tight NN),33.008,False,False,json_old_filename,256.0018,247.226,271.8047
-540.jpg,108,128.29285,20.29285,20.29285,0.1879,100-120,Level 2 (100-200),Medium,Low Crowding (Loose NN),71.896,True,False,json_old_filename,246.1366,250.8532,278.1169
-541.jpg,158,171.29163,13.29163,13.29163,0.08412,>120,Level 2 (100-200),Low,Medium Crowding,62.085,True,False,json_old_filename,244.858,252.3265,276.0983
-542.jpg,160,137.03098,-22.96902,22.96902,0.14356,>120,Level 2 (100-200),Low,Medium Crowding,50.276,False,False,json_old_filename,245.1034,249.836,275.2917
-543.jpg,217,189.79672,-27.20328,27.20328,0.12536,>120,Level 3 (>200),Low,Medium Crowding,46.502,False,False,json_old_filename,255.1506,254.1247,280.8505
-544.jpg,318,263.26501,-54.73499,54.73499,0.17212,>120,Level 3 (>200),Low,High Crowding (Tight NN),28.874,False,False,json_old_filename,242.6028,252.4722,271.8976
-545.jpg,236,187.89091,-48.10909,48.10909,0.20385,>120,Level 3 (>200),Low,High Crowding (Tight NN),38.835,False,False,json_old_filename,250.1132,249.9501,276.1059
-546.jpg,164,153.8826,-10.1174,10.1174,0.06169,>120,Level 2 (100-200),Low,Medium Crowding,50.435,False,False,json_old_filename,245.6867,251.1391,277.0523
-547.jpg,227,214.03441,-12.96559,12.96559,0.05712,>120,Level 3 (>200),Low,Medium Crowding,45.817,False,True,json_old_filename,251.979,248.9666,271.0635
-548.jpg,277,295.89261,18.89261,18.89261,0.0682,>120,Level 3 (>200),Low,High Crowding (Tight NN),40.215,False,False,json_old_filename,243.527,248.4274,269.8319
-549.jpg,269,270.22064,1.22064,1.22064,0.00454,>120,Level 3 (>200),Low,Medium Crowding,42.667,False,False,json_old_filename,244.758,249.116,272.2372
-550.jpg,330,304.84103,-25.15897,25.15897,0.07624,>120,Level 3 (>200),Low,High Crowding (Tight NN),35.797,False,False,json_old_filename,243.7434,249.0017,273.5829
-551.jpg,91,88.56108,-2.43892,2.43892,0.0268,<100,Level 1 (<100),Low,Low Crowding (Loose NN),71.603,False,False,json_old_filename,249.2615,248.8099,273.6375
-552.jpg,277,234.5403,-42.4597,42.4597,0.15328,>120,Level 3 (>200),Low,High Crowding (Tight NN),30.003,False,False,json_old_filename,244.4905,248.162,273.7155
-553.jpg,229,226.81232,-2.18768,2.18768,0.00955,>120,Level 3 (>200),Low,Medium Crowding,47.02,False,False,json_old_filename,246.497,250.2799,275.5318
-554.jpg,145,141.62115,-3.37885,3.37885,0.0233,>120,Level 2 (100-200),Medium,Medium Crowding,57.382,False,False,json_old_filename,249.1387,258.6856,283.2166
-555.jpg,179,195.35396,16.35396,16.35396,0.09136,>120,Level 2 (100-200),Low,Medium Crowding,50.938,False,False,json_old_filename,248.4682,251.8439,276.8925
-556.jpg,314,302.03781,-11.96219,11.96219,0.0381,>120,Level 3 (>200),Low,High Crowding (Tight NN),39.009,False,False,json_old_filename,247.2404,256.3239,275.2056
-557.jpg,77,66.48392,-10.51608,10.51608,0.13657,<100,Level 1 (<100),Low,Low Crowding (Loose NN),75.92,False,False,json_old_filename,249.1592,249.3836,272.9966
-558.jpg,272,260.32562,-11.67438,11.67438,0.04292,>120,Level 3 (>200),Low,Medium Crowding,43.032,False,False,json_old_filename,252.0294,251.6405,274.2912
-559.jpg,272,217.85275,-54.14725,54.14725,0.19907,>120,Level 3 (>200),Medium,High Crowding (Tight NN),26.998,False,False,json_old_filename,243.9324,258.8858,283.4279
-560.jpg,134,123.89368,-10.10632,10.10632,0.07542,>120,Level 2 (100-200),Low,Medium Crowding,53.554,False,False,json_old_filename,255.5508,247.539,269.688
-561.jpg,206,224.784,18.784,18.784,0.09118,>120,Level 3 (>200),Low,Medium Crowding,51.102,False,False,json_old_filename,245.1537,253.1394,276.2554
-562.jpg,131,126.32828,-4.67172,4.67172,0.03566,>120,Level 2 (100-200),Low,Medium Crowding,63.265,False,False,json_old_filename,247.7795,250.657,275.4083
-563.jpg,221,204.33847,-16.66153,16.66153,0.07539,>120,Level 3 (>200),Medium,High Crowding (Tight NN),30.376,False,False,json_old_filename,244.893,250.0121,275.0505
-564.jpg,41,31.95438,-9.04562,9.04562,0.22062,<100,Level 1 (<100),Low,Low Crowding (Loose NN),108.483,False,False,json_old_filename,242.7688,254.0232,275.8364
-565.jpg,163,165.14369,2.14369,2.14369,0.01315,>120,Level 2 (100-200),Low,Medium Crowding,62.538,False,False,json_old_filename,244.0354,250.8787,275.4298
-566.jpg,143,140.05978,-2.94022,2.94022,0.02056,>120,Level 2 (100-200),Low,Medium Crowding,61.433,False,False,json_old_filename,248.7636,252.4702,277.2305
-567.jpg,147,150.43163,3.43163,3.43163,0.02334,>120,Level 2 (100-200),Low,Medium Crowding,61.337,False,False,json_old_filename,248.1676,250.4237,275.3181
-568.jpg,46,45.57757,-0.42243,0.42243,0.00918,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),81.291,False,False,json_old_filename,242.8327,248.4156,266.6845
-569.jpg,79,89.11792,10.11792,10.11792,0.12807,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),75.96,False,False,json_old_filename,251.405,248.9554,276.327
-570.jpg,139,152.84476,13.84476,13.84476,0.0996,>120,Level 2 (100-200),Low,Medium Crowding,63.81,False,False,json_old_filename,242.4545,247.2788,270.4771
-571.jpg,48,32.24213,-15.75787,15.75787,0.32829,<100,Level 1 (<100),High,Low Crowding (Loose NN),94.665,False,False,json_old_filename,248.4907,247.9335,274.0583
-572.jpg,111,103.73732,-7.26268,7.26268,0.06543,100-120,Level 2 (100-200),High,Low Crowding (Loose NN),68.265,False,False,json_old_filename,242.8662,249.9987,272.1227
-573.jpg,76,71.22258,-4.77742,4.77742,0.06286,<100,Level 1 (<100),Low,Low Crowding (Loose NN),85.731,False,False,json_old_filename,251.9125,249.9196,275.6566
-574.jpg,158,161.80643,3.80643,3.80643,0.02409,>120,Level 2 (100-200),Low,Medium Crowding,64.598,False,False,json_old_filename,250.2684,247.2042,274.6123
-575.jpg,31,22.53051,-8.46949,8.46949,0.27321,<100,Level 1 (<100),High,Low Crowding (Loose NN),89.943,False,False,json_old_filename,242.4292,254.6154,282.2838
-576.jpg,40,30.79328,-9.20672,9.20672,0.23017,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),119.175,False,False,json_old_filename,243.2145,248.5764,276.2745
-577.jpg,79,83.12863,4.12863,4.12863,0.05226,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),84.232,False,False,json_old_filename,246.2349,248.8033,274.9964
-578.jpg,150,193.81345,43.81345,43.81345,0.29209,>120,Level 2 (100-200),Medium,Medium Crowding,62.626,False,False,json_old_filename,244.9758,254.9519,282.3233
-579.jpg,46,49.54856,3.54856,3.54856,0.07714,<100,Level 1 (<100),High,Low Crowding (Loose NN),94.671,False,False,json_old_filename,248.0821,248.4905,275.5189
-580.jpg,97,102.49147,5.49147,5.49147,0.05661,<100,Level 1 (<100),Low,Low Crowding (Loose NN),79.974,False,False,json_old_filename,244.586,252.6705,282.0288
-581.jpg,45,38.07397,-6.92603,6.92603,0.15391,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),104.232,False,False,json_old_filename,244.5,250.0574,275.7157
-582.jpg,41,40.13696,-0.86304,0.86304,0.02105,<100,Level 1 (<100),High,Low Crowding (Loose NN),108.97,False,False,embedded_pairing_review;json_old_filename,253.1849,250.8987,274.1525
-583.jpg,85,80.20215,-4.79785,4.79785,0.05645,<100,Level 1 (<100),Low,Low Crowding (Loose NN),77.209,False,False,json_old_filename,242.7959,252.9701,281.0655
-584.jpg,84,76.43958,-7.56042,7.56042,0.09001,<100,Level 1 (<100),Low,Low Crowding (Loose NN),83.903,False,False,json_old_filename,244.2459,249.2265,273.8971
-585.jpg,65,66.80376,1.80376,1.80376,0.02775,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),85.006,False,False,json_old_filename,248.7408,251.5012,278.1185
-586.jpg,59,57.79737,-1.20263,1.20263,0.02038,<100,Level 1 (<100),Low,Low Crowding (Loose NN),93.249,False,False,json_old_filename,244.0089,256.8855,280.977
-587.jpg,31,30.14773,-0.85227,0.85227,0.02749,<100,Level 1 (<100),High,Low Crowding (Loose NN),100.138,False,False,json_old_filename,249.5546,249.0381,275.3178
-588.jpg,53,46.82884,-6.17116,6.17116,0.11644,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),96.611,False,False,json_old_filename,243.9928,249.5186,275.6174
-589.jpg,75,97.34413,22.34413,22.34413,0.29792,<100,Level 1 (<100),Low,Low Crowding (Loose NN),81.401,False,False,json_old_filename,250.351,251.8397,275.6013
-590.jpg,179,216.71768,37.71768,37.71768,0.21071,>120,Level 2 (100-200),Low,Medium Crowding,63.447,False,False,json_old_filename,242.1709,250.9675,274.0554
-591.jpg,89,95.08866,6.08866,6.08866,0.06841,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),81.046,False,False,json_old_filename,243.0555,248.9157,273.5722
-592.jpg,45,41.98349,-3.01651,3.01651,0.06703,<100,Level 1 (<100),High,Low Crowding (Loose NN),101.021,False,False,json_old_filename,242.826,249.102,269.569
-593.jpg,55,50.06901,-4.93099,4.93099,0.08965,<100,Level 1 (<100),Low,Low Crowding (Loose NN),102.008,False,False,json_old_filename,255.0605,251.2875,276.6976
-594.jpg,57,51.49852,-5.50148,5.50148,0.09652,<100,Level 1 (<100),High,Low Crowding (Loose NN),93.827,False,False,json_old_filename,248.2577,250.8553,280.4785
-595.jpg,112,112.36772,0.36772,0.36772,0.00328,100-120,Level 2 (100-200),Medium,Low Crowding (Loose NN),69.618,False,False,json_old_filename,243.8605,259.9266,283.5659
-596.jpg,42,35.59338,-6.40662,6.40662,0.15254,<100,Level 1 (<100),High,Low Crowding (Loose NN),109.916,False,False,json_old_filename,244.0461,251.1532,275.9665
-597.jpg,46,39.99487,-6.00513,6.00513,0.13055,<100,Level 1 (<100),High,Low Crowding (Loose NN),91.638,False,False,json_old_filename,244.9076,249.6867,274.8577
-598.jpg,62,54.19223,-7.80777,7.80777,0.12593,<100,Level 1 (<100),Low,Low Crowding (Loose NN),92.231,False,False,json_old_filename,242.6545,249.0105,273.0782
-599.jpg,17,9.95435,-7.04565,7.04565,0.41445,<100,Level 1 (<100),High,Low Crowding (Loose NN),156.495,False,False,json_old_filename,252.3875,247.9418,276.2004
-600.jpg,158,172.41058,14.41058,14.41058,0.09121,>120,Level 2 (100-200),Low,Medium Crowding,56.991,False,False,json_old_filename,242.5365,252.2157,277.8303
+478.jpg,44,50.75787,6.75787,6.75787,0.15359,<100,Level 1 (<100),High,Low Crowding (Loose NN),82.528,False,False,json_old_filename,277.2985,269.8237,283.0704
+479.jpg,60,50.31618,-9.68382,9.68382,0.1614,<100,Level 1 (<100),Medium,Medium Crowding,66.401,False,False,json_old_filename,269.4291,261.3553,273.7438
+480.jpg,39,37.7285,-1.2715,1.2715,0.0326,<100,Level 1 (<100),High,Low Crowding (Loose NN),110.883,False,False,json_old_filename,266.5124,268.4172,280.2548
+481.jpg,43,38.6656,-4.3344,4.3344,0.1008,<100,Level 1 (<100),High,Low Crowding (Loose NN),92.276,False,False,json_old_filename,267.8657,267.6684,280.9138
+482.jpg,118,108.33099,-9.66901,9.66901,0.08194,100-120,Level 2 (100-200),Low,Low Crowding (Loose NN),68.651,False,False,json_old_filename,257.9463,260.456,271.8374
+483.jpg,117,92.90883,-24.09117,24.09117,0.20591,100-120,Level 2 (100-200),Low,Low Crowding (Loose NN),69.153,False,False,json_old_filename,272.718,267.2551,286.9713
+484.jpg,38,31.12373,-6.87627,6.87627,0.18095,<100,Level 1 (<100),High,Low Crowding (Loose NN),74.692,False,False,json_old_filename,259.982,266.6223,284.7741
+485.jpg,64,48.47339,-15.52661,15.52661,0.2426,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),72.067,False,False,json_old_filename,262.3651,261.009,282.1568
+486.jpg,97,79.16016,-17.83984,17.83984,0.18392,<100,Level 1 (<100),Low,Low Crowding (Loose NN),68.232,False,False,json_old_filename,255.8372,263.3183,280.4493
+487.jpg,63,56.17736,-6.82264,6.82264,0.1083,<100,Level 1 (<100),Low,Low Crowding (Loose NN),81.015,False,False,json_old_filename,262.8876,265.1504,284.5681
+488.jpg,54,52.02298,-1.97702,1.97702,0.03661,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),94.958,False,False,json_old_filename,251.1872,274.1401,291.6152
+489.jpg,133,126.85081,-6.14919,6.14919,0.04623,>120,Level 2 (100-200),Medium,Medium Crowding,66.052,False,False,json_old_filename,258.2274,265.5689,286.7702
+490.jpg,44,52.47745,8.47745,8.47745,0.19267,<100,Level 1 (<100),High,Low Crowding (Loose NN),97.821,False,False,json_old_filename,262.9145,267.5695,286.1551
+491.jpg,38,40.69708,2.69708,2.69708,0.07098,<100,Level 1 (<100),High,Low Crowding (Loose NN),77.966,False,False,json_old_filename,257.2864,272.2848,291.0942
+492.jpg,125,128.74419,3.74419,3.74419,0.02995,>120,Level 2 (100-200),Medium,Medium Crowding,56.175,False,False,json_old_filename,266.1307,260.4414,279.4379
+493.jpg,135,137.96872,2.96872,2.96872,0.02199,>120,Level 2 (100-200),Medium,Medium Crowding,54.694,False,False,json_old_filename,252.6404,261.9916,280.8036
+494.jpg,131,131.57582,0.57582,0.57582,0.0044,>120,Level 2 (100-200),High,Medium Crowding,62.399,False,False,json_old_filename,254.3974,264.9758,284.837
+495.jpg,113,133.51875,20.51875,20.51875,0.18158,100-120,Level 2 (100-200),High,Medium Crowding,63.119,False,False,json_old_filename,252.3781,263.5833,281.6964
+496.jpg,125,137.25604,12.25604,12.25604,0.09805,>120,Level 2 (100-200),High,Medium Crowding,59.972,False,False,json_old_filename,258.9549,257.2625,277.666
+497.jpg,72,73.88241,1.88241,1.88241,0.02614,<100,Level 1 (<100),High,Low Crowding (Loose NN),80.93,False,False,json_old_filename,261.1813,262.3443,281.9694
+498.jpg,107,109.88943,2.88943,2.88943,0.027,100-120,Level 2 (100-200),High,Medium Crowding,61.104,False,False,json_old_filename,256.2808,283.9131,301.3282
+499.jpg,105,107.05115,2.05115,2.05115,0.01953,100-120,Level 2 (100-200),High,Medium Crowding,61.745,False,False,json_old_filename,253.445,273.5494,286.7649
+500.jpg,64,63.29857,-0.70143,0.70143,0.01096,<100,Level 1 (<100),High,Low Crowding (Loose NN),76.775,False,False,json_old_filename,252.9135,273.9469,292.9161
+501.jpg,106,96.64281,-9.35719,9.35719,0.08828,100-120,Level 2 (100-200),High,Medium Crowding,55.464,False,False,json_old_filename,266.2234,262.649,283.3215
+502.jpg,80,91.84055,11.84055,11.84055,0.14801,<100,Level 1 (<100),High,Medium Crowding,58.098,False,False,json_old_filename,253.9556,264.263,284.4059
+503.jpg,108,110.63116,2.63116,2.63116,0.02436,100-120,Level 2 (100-200),High,Medium Crowding,61.232,False,False,json_old_filename,256.0611,266.7851,286.109
+504.jpg,54,46.75704,-7.24296,7.24296,0.13413,<100,Level 1 (<100),High,Low Crowding (Loose NN),72.667,False,False,json_old_filename,264.5438,271.3831,289.9572
+505.jpg,104,106.7471,2.7471,2.7471,0.02641,100-120,Level 2 (100-200),High,Medium Crowding,61.436,False,False,json_old_filename,265.3462,272.6805,294.1579
+506.jpg,182,187.13055,5.13055,5.13055,0.02819,>120,Level 2 (100-200),Medium,Medium Crowding,46.699,False,False,json_old_filename,265.6973,272.2741,290.7532
+507.jpg,116,114.82469,-1.17531,1.17531,0.01013,100-120,Level 2 (100-200),High,Medium Crowding,42.231,False,False,json_old_filename,259.411,272.1387,290.2926
+508.jpg,191,178.81512,-12.18488,12.18488,0.0638,>120,Level 2 (100-200),Medium,Medium Crowding,46.631,False,False,json_old_filename,255.8981,265.3384,283.4012
+509.jpg,303,320.88293,17.88293,17.88293,0.05902,>120,Level 3 (>200),Medium,High Crowding (Tight NN),38.35,False,False,json_old_filename,266.1607,272.5115,290.6916
+510.jpg,190,208.10745,18.10745,18.10745,0.0953,>120,Level 2 (100-200),Medium,High Crowding (Tight NN),30.176,False,False,json_old_filename,264.6232,594.2335,612.4224
+511.jpg,265,259.28323,-5.71677,5.71677,0.02157,>120,Level 3 (>200),High,High Crowding (Tight NN),30.461,False,False,json_old_filename,250.5981,273.3188,296.5574
+512.jpg,250,257.30237,7.30237,7.30237,0.02921,>120,Level 3 (>200),Medium,High Crowding (Tight NN),39.404,False,False,json_old_filename,255.3495,258.452,276.335
+513.jpg,270,244.16827,-25.83173,25.83173,0.09567,>120,Level 3 (>200),Low,High Crowding (Tight NN),28.04,False,False,json_old_filename,259.6079,265.811,283.5658
+514.jpg,296,293.31174,-2.68826,2.68826,0.00908,>120,Level 3 (>200),High,High Crowding (Tight NN),32.979,False,False,json_old_filename,255.156,266.28,284.2553
+515.jpg,297,293.94373,-3.05627,3.05627,0.01029,>120,Level 3 (>200),High,Medium Crowding,40.752,False,False,json_old_filename,247.0534,263.5789,277.4566
+516.jpg,178,175.74031,-2.25969,2.25969,0.01269,>120,Level 2 (100-200),Low,Medium Crowding,44.382,False,False,json_old_filename,258.5191,263.7208,284.5374
+517.jpg,187,168.16891,-18.83109,18.83109,0.1007,>120,Level 2 (100-200),High,High Crowding (Tight NN),27.735,False,False,json_old_filename,252.6297,260.7942,276.2172
+518.jpg,316,325.89478,9.89478,9.89478,0.03131,>120,Level 3 (>200),Medium,High Crowding (Tight NN),38.351,False,False,json_old_filename,259.542,260.6905,279.2298
+519.jpg,260,267.77957,7.77957,7.77957,0.02992,>120,Level 3 (>200),High,High Crowding (Tight NN),32.264,False,False,json_old_filename,253.7634,265.7813,285.0168
+520.jpg,217,216.20346,-0.79654,0.79654,0.00367,>120,Level 3 (>200),High,High Crowding (Tight NN),28.695,False,False,json_old_filename,258.529,261.7779,281.3827
+521.jpg,274,241.21237,-32.78763,32.78763,0.11966,>120,Level 3 (>200),Medium,High Crowding (Tight NN),40.186,False,False,json_old_filename,261.6906,285.5883,305.8985
+522.jpg,265,229.43959,-35.56041,35.56041,0.13419,>120,Level 3 (>200),High,High Crowding (Tight NN),28.927,False,False,json_old_filename,253.8972,262.6299,282.0074
+523.jpg,276,253.18188,-22.81812,22.81812,0.08267,>120,Level 3 (>200),Medium,High Crowding (Tight NN),30.968,False,False,json_old_filename,250.7882,265.3736,286.5048
+524.jpg,328,287.78656,-40.21344,40.21344,0.1226,>120,Level 3 (>200),Medium,High Crowding (Tight NN),29.536,False,False,json_old_filename,266.0501,263.2053,281.6557
+525.jpg,188,189.21866,1.21866,1.21866,0.00648,>120,Level 2 (100-200),Medium,High Crowding (Tight NN),29.105,False,False,json_old_filename,256.3861,276.1737,297.6966
+526.jpg,120,116.36226,-3.63774,3.63774,0.03031,100-120,Level 2 (100-200),Low,Medium Crowding,53.168,False,False,json_old_filename,253.3825,279.2057,299.0016
+527.jpg,285,310.6485,25.6485,25.6485,0.08999,>120,Level 3 (>200),High,High Crowding (Tight NN),31.804,False,False,json_old_filename,265.995,270.5625,288.9296
+528.jpg,326,275.78296,-50.21704,50.21704,0.15404,>120,Level 3 (>200),High,High Crowding (Tight NN),33.806,False,False,json_old_filename,262.3573,276.6448,294.0398
+529.jpg,369,330.7262,-38.2738,38.2738,0.10372,>120,Level 3 (>200),Medium,High Crowding (Tight NN),31.042,False,False,json_old_filename,252.0611,272.7609,293.6741
+530.jpg,306,258.45544,-47.54456,47.54456,0.15537,>120,Level 3 (>200),Medium,High Crowding (Tight NN),34.038,False,False,json_old_filename,253.0983,265.5185,284.7669
+531.jpg,330,301.04968,-28.95032,28.95032,0.08773,>120,Level 3 (>200),High,High Crowding (Tight NN),28.983,False,False,json_old_filename,259.7335,262.5972,282.2504
+532.jpg,316,325.89478,9.89478,9.89478,0.03131,>120,Level 3 (>200),Medium,High Crowding (Tight NN),38.351,False,True,json_old_filename,254.592,257.9982,275.161
+533.jpg,328,296.90286,-31.09714,31.09714,0.09481,>120,Level 3 (>200),Medium,High Crowding (Tight NN),37.576,False,False,json_old_filename,260.8795,268.2144,281.7656
+534.jpg,262,227.04807,-34.95193,34.95193,0.1334,>120,Level 3 (>200),High,High Crowding (Tight NN),28.986,False,False,json_old_filename,262.2842,263.9536,283.4272
+535.jpg,334,273.50058,-60.49942,60.49942,0.18114,>120,Level 3 (>200),High,High Crowding (Tight NN),33.894,False,False,json_old_filename,259.1536,260.8882,279.5454
+536.jpg,344,336.21667,-7.78333,7.78333,0.02263,>120,Level 3 (>200),High,High Crowding (Tight NN),37.425,False,False,json_old_filename,255.141,268.6681,285.8794
+537.jpg,227,219.28857,-7.71143,7.71143,0.03397,>120,Level 3 (>200),Low,Medium Crowding,45.817,False,False,json_old_filename,249.3108,278.4876,297.6163
+538.jpg,313,279.17059,-33.82941,33.82941,0.10808,>120,Level 3 (>200),Medium,High Crowding (Tight NN),30.304,False,False,json_old_filename,265.1925,269.5991,288.7373
+539.jpg,386,320.4227,-65.5773,65.5773,0.16989,>120,Level 3 (>200),Medium,High Crowding (Tight NN),33.008,False,False,json_old_filename,264.5516,267.9913,286.168
+540.jpg,108,117.74113,9.74113,9.74113,0.0902,100-120,Level 2 (100-200),Medium,Low Crowding (Loose NN),71.896,True,False,json_old_filename,256.1503,256.7932,276.3251
+541.jpg,158,164.80396,6.80396,6.80396,0.04306,>120,Level 2 (100-200),Low,Medium Crowding,62.085,True,False,json_old_filename,256.1828,264.1327,284.4818
+542.jpg,160,148.92625,-11.07375,11.07375,0.06921,>120,Level 2 (100-200),Low,Medium Crowding,50.276,False,False,json_old_filename,253.8372,255.8208,274.351
+543.jpg,217,203.42136,-13.57864,13.57864,0.06257,>120,Level 3 (>200),Low,Medium Crowding,46.502,False,False,json_old_filename,258.9988,265.852,283.8559
+544.jpg,318,276.71005,-41.28995,41.28995,0.12984,>120,Level 3 (>200),Low,High Crowding (Tight NN),28.874,False,False,json_old_filename,254.7976,273.563,292.2676
+545.jpg,236,203.63467,-32.36533,32.36533,0.13714,>120,Level 3 (>200),Low,High Crowding (Tight NN),38.835,False,False,json_old_filename,261.4214,261.2738,278.8728
+546.jpg,164,158.2774,-5.7226,5.7226,0.03489,>120,Level 2 (100-200),Low,Medium Crowding,50.435,False,False,json_old_filename,254.0578,258.1811,275.1574
+547.jpg,227,219.28857,-7.71143,7.71143,0.03397,>120,Level 3 (>200),Low,Medium Crowding,45.817,False,True,json_old_filename,260.0348,252.4079,271.4313
+548.jpg,277,308.41858,31.41858,31.41858,0.11342,>120,Level 3 (>200),Low,High Crowding (Tight NN),40.215,False,False,json_old_filename,261.1162,272.4956,295.1094
+549.jpg,269,280.0564,11.0564,11.0564,0.0411,>120,Level 3 (>200),Low,Medium Crowding,42.667,False,False,json_old_filename,256.74,267.3445,285.809
+550.jpg,330,321.46884,-8.53116,8.53116,0.02585,>120,Level 3 (>200),Low,High Crowding (Tight NN),35.797,False,False,json_old_filename,253.1747,262.2697,278.9413
+551.jpg,91,90.98055,-0.01945,0.01945,0.00021,<100,Level 1 (<100),Low,Low Crowding (Loose NN),71.603,False,False,json_old_filename,257.7174,276.276,298.2729
+552.jpg,277,253.97559,-23.02441,23.02441,0.08312,>120,Level 3 (>200),Low,High Crowding (Tight NN),30.003,False,False,json_old_filename,257.659,274.1535,292.5976
+553.jpg,229,230.96246,1.96246,1.96246,0.00857,>120,Level 3 (>200),Low,Medium Crowding,47.02,False,False,json_old_filename,257.8196,279.8434,298.0654
+554.jpg,145,146.67747,1.67747,1.67747,0.01157,>120,Level 2 (100-200),Medium,Medium Crowding,57.382,False,False,json_old_filename,261.8485,257.1219,275.3034
+555.jpg,179,206.99228,27.99228,27.99228,0.15638,>120,Level 2 (100-200),Low,Medium Crowding,50.938,False,False,json_old_filename,260.2549,264.1765,283.6069
+556.jpg,314,314.01178,0.01178,0.01178,4e-05,>120,Level 3 (>200),Low,High Crowding (Tight NN),39.009,False,False,json_old_filename,254.5727,257.159,274.7558
+557.jpg,77,64.40118,-12.59882,12.59882,0.16362,<100,Level 1 (<100),Low,Low Crowding (Loose NN),75.92,False,False,json_old_filename,249.6579,271.9261,290.7202
+558.jpg,272,269.71869,-2.28131,2.28131,0.00839,>120,Level 3 (>200),Low,Medium Crowding,43.032,False,False,json_old_filename,266.0562,277.6585,295.2515
+559.jpg,272,238.785,-33.215,33.215,0.12211,>120,Level 3 (>200),Medium,High Crowding (Tight NN),26.998,False,False,json_old_filename,261.012,264.0903,282.5703
+560.jpg,134,136.28372,2.28372,2.28372,0.01704,>120,Level 2 (100-200),Low,Medium Crowding,53.554,False,False,json_old_filename,254.1547,275.2717,289.4244
+561.jpg,206,234.99982,28.99982,28.99982,0.14078,>120,Level 3 (>200),Low,Medium Crowding,51.102,False,False,json_old_filename,256.5708,265.8501,283.769
+562.jpg,131,127.38217,-3.61783,3.61783,0.02762,>120,Level 2 (100-200),Low,Medium Crowding,63.265,False,False,json_old_filename,255.2534,272.6197,291.226
+563.jpg,221,224.59842,3.59842,3.59842,0.01628,>120,Level 3 (>200),Medium,High Crowding (Tight NN),30.376,False,False,json_old_filename,259.0875,270.344,289.2549
+564.jpg,41,28.32233,-12.67767,12.67767,0.30921,<100,Level 1 (<100),Low,Low Crowding (Loose NN),108.483,False,False,json_old_filename,261.5451,259.5172,280.7984
+565.jpg,163,160.78624,-2.21376,2.21376,0.01358,>120,Level 2 (100-200),Low,Medium Crowding,62.538,False,False,json_old_filename,261.5802,268.3402,286.08
+566.jpg,143,136.21982,-6.78018,6.78018,0.04741,>120,Level 2 (100-200),Low,Medium Crowding,61.433,False,False,json_old_filename,262.8283,260.7157,279.0991
+567.jpg,147,148.10068,1.10068,1.10068,0.00749,>120,Level 2 (100-200),Low,Medium Crowding,61.337,False,False,json_old_filename,260.8539,260.1988,277.0235
+568.jpg,46,42.03218,-3.96782,3.96782,0.08626,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),81.291,False,False,json_old_filename,258.3595,255.0649,269.0076
+569.jpg,79,84.30165,5.30165,5.30165,0.06711,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),75.96,False,False,json_old_filename,253.5307,272.2578,290.383
+570.jpg,139,151.4821,12.4821,12.4821,0.0898,>120,Level 2 (100-200),Low,Medium Crowding,63.81,False,False,json_old_filename,256.5312,262.0076,280.2358
+571.jpg,48,30.73505,-17.26495,17.26495,0.35969,<100,Level 1 (<100),High,Low Crowding (Loose NN),94.665,False,False,json_old_filename,259.8957,274.2372,293.442
+572.jpg,111,99.80576,-11.19424,11.19424,0.10085,100-120,Level 2 (100-200),High,Low Crowding (Loose NN),68.265,False,False,json_old_filename,264.9268,276.0759,294.652
+573.jpg,76,66.67609,-9.32391,9.32391,0.12268,<100,Level 1 (<100),Low,Low Crowding (Loose NN),85.731,False,False,json_old_filename,254.3673,268.1606,284.8138
+574.jpg,158,159.6561,1.6561,1.6561,0.01048,>120,Level 2 (100-200),Low,Medium Crowding,64.598,False,False,json_old_filename,262.2547,272.0323,284.5789
+575.jpg,31,21.55949,-9.44051,9.44051,0.30453,<100,Level 1 (<100),High,Low Crowding (Loose NN),89.943,False,False,json_old_filename,260.6167,259.0221,279.1676
+576.jpg,40,26.70881,-13.29119,13.29119,0.33228,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),119.175,False,False,json_old_filename,259.7853,265.9016,285.0871
+577.jpg,79,80.64178,1.64178,1.64178,0.02078,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),84.232,False,False,json_old_filename,254.0642,258.5546,276.4215
+578.jpg,150,190.10275,40.10275,40.10275,0.26735,>120,Level 2 (100-200),Medium,Medium Crowding,62.626,False,False,json_old_filename,258.9497,272.9079,294.8469
+579.jpg,46,45.2901,-0.7099,0.7099,0.01543,<100,Level 1 (<100),High,Low Crowding (Loose NN),94.671,False,False,json_old_filename,256.7299,267.5585,283.2627
+580.jpg,97,98.26574,1.26574,1.26574,0.01305,<100,Level 1 (<100),Low,Low Crowding (Loose NN),79.974,False,False,json_old_filename,254.07,262.0034,281.4399
+581.jpg,45,34.51872,-10.48128,10.48128,0.23292,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),104.232,False,False,json_old_filename,253.956,275.9764,294.1061
+582.jpg,41,39.28207,-1.71793,1.71793,0.0419,<100,Level 1 (<100),High,Low Crowding (Loose NN),108.97,False,False,embedded_pairing_review;json_old_filename,262.6699,264.8244,285.0293
+583.jpg,85,77.42232,-7.57768,7.57768,0.08915,<100,Level 1 (<100),Low,Low Crowding (Loose NN),77.209,False,False,json_old_filename,252.6413,269.822,286.7749
+584.jpg,84,70.24057,-13.75943,13.75943,0.1638,<100,Level 1 (<100),Low,Low Crowding (Loose NN),83.903,False,False,json_old_filename,263.707,256.6603,276.1913
+585.jpg,65,62.00574,-2.99426,2.99426,0.04607,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),85.006,False,False,json_old_filename,263.5234,279.0628,293.8506
+586.jpg,59,53.81717,-5.18283,5.18283,0.08784,<100,Level 1 (<100),Low,Low Crowding (Loose NN),93.249,False,False,json_old_filename,257.3228,261.6214,280.3999
+587.jpg,31,27.8357,-3.1643,3.1643,0.10207,<100,Level 1 (<100),High,Low Crowding (Loose NN),100.138,False,False,json_old_filename,256.4968,260.2399,278.6906
+588.jpg,53,45.70218,-7.29782,7.29782,0.13769,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),96.611,False,False,json_old_filename,255.8177,270.3864,289.8989
+589.jpg,75,89.64713,14.64713,14.64713,0.1953,<100,Level 1 (<100),Low,Low Crowding (Loose NN),81.401,False,False,json_old_filename,257.3569,261.4608,279.2674
+590.jpg,179,210.64285,31.64285,31.64285,0.17678,>120,Level 2 (100-200),Low,Medium Crowding,63.447,False,False,json_old_filename,254.356,264.9087,283.634
+591.jpg,89,89.19765,0.19765,0.19765,0.00222,<100,Level 1 (<100),Medium,Low Crowding (Loose NN),81.046,False,False,json_old_filename,256.5793,251.0768,268.8777
+592.jpg,45,40.99737,-4.00263,4.00263,0.08895,<100,Level 1 (<100),High,Low Crowding (Loose NN),101.021,False,False,json_old_filename,262.646,268.9175,293.0299
+593.jpg,55,45.56455,-9.43545,9.43545,0.17155,<100,Level 1 (<100),Low,Low Crowding (Loose NN),102.008,False,False,json_old_filename,249.4074,259.2215,272.8338
+594.jpg,57,46.92387,-10.07613,10.07613,0.17677,<100,Level 1 (<100),High,Low Crowding (Loose NN),93.827,False,False,json_old_filename,261.248,259.7276,279.6092
+595.jpg,112,111.27695,-0.72305,0.72305,0.00646,100-120,Level 2 (100-200),Medium,Low Crowding (Loose NN),69.618,False,False,json_old_filename,263.5311,261.2688,281.2216
+596.jpg,42,30.55443,-11.44557,11.44557,0.27251,<100,Level 1 (<100),High,Low Crowding (Loose NN),109.916,False,False,json_old_filename,257.9435,256.359,274.3558
+597.jpg,46,36.42576,-9.57424,9.57424,0.20814,<100,Level 1 (<100),High,Low Crowding (Loose NN),91.638,False,False,json_old_filename,254.9361,261.4645,281.346
+598.jpg,62,47.08411,-14.91589,14.91589,0.24058,<100,Level 1 (<100),Low,Low Crowding (Loose NN),92.231,False,False,json_old_filename,260.81,263.2738,282.5417
+599.jpg,17,8.64265,-8.35735,8.35735,0.49161,<100,Level 1 (<100),High,Low Crowding (Loose NN),156.495,False,False,json_old_filename,261.4111,269.1124,291.5642
+600.jpg,158,166.36688,8.36688,8.36688,0.05295,>120,Level 2 (100-200),Low,Medium Crowding,56.991,False,False,json_old_filename,259.1743,274.7372,294.0129

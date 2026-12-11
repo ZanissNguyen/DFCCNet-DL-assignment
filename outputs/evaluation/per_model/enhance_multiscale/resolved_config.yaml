@@ -15,6 +15,23 @@ common:
       use_multiscale: true
       use_skip: false
 evaluation:
+  model_name: baseline_pretrained
+  split: test
+  allow_test: true
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./result/enhance/multiscale/enhanced_r0_m1.pth
+  output_dir: ./outputs/evaluation
+  file_suffix: ''
+  warmup: 5
+  n_vis: 10
+  vis_sigma: 2.0
+  artifacts:
+  - metrics
+  - csv
+  - plots
+  - visualizations
+  - pred_density
+  vis_mode: panels
   exp_id: C
   slug: enhance_multiscale
   alias_csv_names:
@@ -27,12 +44,8 @@ evaluation:
   role: Best Enhanced Decoder
   in_comparison: true
   in_ablation: true
-  split: test
   verify_val: true
-  allow_test: true
   warmup_images: 5
-  backbone_ckpt: ./result/backbone.pth
-  regressor_ckpt: ./result/enhance/multiscale/enhanced_r0_m1.pth
   expected_backbone_sha256: 2bce107f0f58bb8ac80cf5d60aaf76f8b192211800ee4eb63c2cf13504c47d83
   stats_path: ./result/enhance/multiscale/stats.txt
   output_root: ./outputs/evaluation

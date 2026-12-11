@@ -286,32 +286,32 @@
     "pure_model_cached_kernels": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.14041100508411083,
-      "ms_per_image_mean": 140.41100508411083,
-      "ms_per_image_median": 139.0141500160098,
-      "ms_per_image_std": 3.8521204306146943,
-      "ms_per_image_p95": 148.43188503291458,
-      "fps": 7.121948877162207
+      "sec_per_image_mean": 0.15063565169500287,
+      "ms_per_image_mean": 150.63565169500288,
+      "ms_per_image_median": 149.1289500008861,
+      "ms_per_image_std": 6.666047539751225,
+      "ms_per_image_p95": 162.38782000018546,
+      "fps": 6.638534694460871
     },
     "model_with_disk_kernels": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.14280643135455232,
-      "ms_per_image_mean": 142.8064313545523,
-      "ms_per_image_median": 142.55730001605116,
-      "ms_per_image_std": 2.219525187815843,
-      "ms_per_image_p95": 146.34255501441658,
-      "fps": 7.002485746018346
+      "sec_per_image_mean": 0.16204462542422549,
+      "ms_per_image_mean": 162.04462542422547,
+      "ms_per_image_median": 163.19409999960044,
+      "ms_per_image_std": 5.682376417043768,
+      "ms_per_image_p95": 170.01452000222343,
+      "fps": 6.17113956962192
     },
     "end_to_end_from_jpeg": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.16191583813041827,
-      "ms_per_image_mean": 161.91583813041828,
-      "ms_per_image_median": 161.43625002587214,
-      "ms_per_image_std": 3.787753860551519,
-      "ms_per_image_p95": 166.94861497962847,
-      "fps": 6.176048072545754
+      "sec_per_image_mean": 0.17597173305111322,
+      "ms_per_image_mean": 175.9717330511132,
+      "ms_per_image_median": 177.18369999965944,
+      "ms_per_image_std": 6.112303655707311,
+      "ms_per_image_p95": 184.55236500030878,
+      "fps": 5.682730871949402
     },
     "peak_vram_mb": 2114.87255859375,
     "pass_a_vs_b_max_count_diff": 0.0

@@ -286,34 +286,34 @@
     "pure_model_cached_kernels": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.24789607542334124,
-      "ms_per_image_mean": 247.89607542334124,
-      "ms_per_image_median": 246.991549996892,
-      "ms_per_image_std": 3.1525649707160404,
-      "ms_per_image_p95": 254.98890999006107,
-      "fps": 4.03394849350585
+      "sec_per_image_mean": 0.25915564491533893,
+      "ms_per_image_mean": 259.15564491533894,
+      "ms_per_image_median": 258.9836999995896,
+      "ms_per_image_std": 4.3317451664115785,
+      "ms_per_image_p95": 265.2822449992527,
+      "fps": 3.8586850011570473
     },
     "model_with_disk_kernels": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.25302903982958663,
-      "ms_per_image_mean": 253.02903982958662,
-      "ms_per_image_median": 252.1909999777563,
-      "ms_per_image_std": 3.6155957917347825,
-      "ms_per_image_p95": 259.39912497706246,
-      "fps": 3.9521155384911286
+      "sec_per_image_mean": 0.2723732677966189,
+      "ms_per_image_mean": 272.3732677966189,
+      "ms_per_image_median": 272.3628000003373,
+      "ms_per_image_std": 7.481259718361105,
+      "ms_per_image_p95": 284.81271999971796,
+      "fps": 3.671432252105959
     },
     "end_to_end_from_jpeg": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.2777137440635223,
-      "ms_per_image_mean": 277.71374406352226,
-      "ms_per_image_median": 277.0571500004735,
-      "ms_per_image_std": 6.8263213038215085,
-      "ms_per_image_p95": 289.67090000223834,
-      "fps": 3.6008300682852306
+      "sec_per_image_mean": 0.29205226864406403,
+      "ms_per_image_mean": 292.05226864406404,
+      "ms_per_image_median": 292.55620000003546,
+      "ms_per_image_std": 8.041850339553124,
+      "ms_per_image_p95": 303.42358499965485,
+      "fps": 3.4240446227067
     },
-    "peak_vram_mb": 2019.87060546875,
+    "peak_vram_mb": 2019.3310546875,
     "pass_a_vs_b_max_count_diff": 0.0
   },
   "complexity": {

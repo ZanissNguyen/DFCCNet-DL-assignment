@@ -11,9 +11,9 @@
   "in_ablation": true,
   "architecture": "baseline",
   "enhancement_flags": {
-    "use_residual": false,
+    "use_residual": true,
     "use_multiscale": false,
-    "use_skip": false
+    "use_skip": true
   },
   "split": "test",
   "val_verification": {
@@ -286,32 +286,32 @@
     "pure_model_cached_kernels": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.13522036016378078,
-      "ms_per_image_mean": 135.22036016378078,
-      "ms_per_image_median": 135.15005001681857,
-      "ms_per_image_std": 2.3589301828943605,
-      "ms_per_image_p95": 139.20262999017723,
-      "fps": 7.3953360188420305
+      "sec_per_image_mean": 0.14779365847441067,
+      "ms_per_image_mean": 147.79365847441068,
+      "ms_per_image_median": 146.85905000078492,
+      "ms_per_image_std": 6.627197709846697,
+      "ms_per_image_p95": 161.75574000262714,
+      "fps": 6.766190175697845
     },
     "model_with_disk_kernels": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.14113761864452606,
-      "ms_per_image_mean": 141.13761864452607,
-      "ms_per_image_median": 140.55099998950027,
-      "ms_per_image_std": 2.6760579299459986,
-      "ms_per_image_p95": 145.5912200093735,
-      "fps": 7.085283212257063
+      "sec_per_image_mean": 0.16062850508471024,
+      "ms_per_image_mean": 160.62850508471024,
+      "ms_per_image_median": 162.5129999993078,
+      "ms_per_image_std": 6.849432027232437,
+      "ms_per_image_p95": 169.5013550013755,
+      "fps": 6.225545082876994
     },
     "end_to_end_from_jpeg": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.15950023389857468,
-      "ms_per_image_mean": 159.5002338985747,
-      "ms_per_image_median": 159.16479998850264,
-      "ms_per_image_std": 3.898191640479357,
-      "ms_per_image_p95": 165.62906501349062,
-      "fps": 6.269583282466498
+      "sec_per_image_mean": 0.1741475364405988,
+      "ms_per_image_mean": 174.1475364405988,
+      "ms_per_image_median": 175.6241000002774,
+      "ms_per_image_std": 6.666175701743993,
+      "ms_per_image_p95": 182.0411349990536,
+      "fps": 5.7422575158914
     },
     "peak_vram_mb": 1698.501953125,
     "pass_a_vs_b_max_count_diff": 0.0

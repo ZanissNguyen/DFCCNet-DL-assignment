@@ -1,7 +1,7 @@
 # Evaluation Notes & Experimental Protocol (`evaluation` Branch)
 
 **Author / Owner:** Quân (Evaluation, Comparative Experiments & Ablation Study)  
-**Date:** 07/12/2026  
+**Date:** 10/12/2026 (Updated with re-trained `enhanced_r1_m0.pth`, `LR = 1e-4` cosine)  
 **Repository:** `DFCCNet-DL-assignment` (`evaluation` branch)
 
 ---
@@ -34,65 +34,40 @@ All five configurations (**A, B, C, D1, D2**) were evaluated back-to-back in a s
 | Exp | Model / Variant | Backbone Checkpoint (`SHA-256`) | Decoder Checkpoint (`SHA-256`) | Val Reproduction |
 | :--- | :--- | :--- | :--- | :--- |
 | **A** | Pretrained Baseline (`DensityRegressor`) | `result/backbone.pth` (`2bce107f0f58bb8a...`) | `result/generate_density.pth` (`304bd5b4c69fcf87...`) | Val MAE `9.05` / RMSE `12.32` |
-| **B** | Fine-tuned Original Decoder (Epoch 2, reproduced from `finetune_decoder.yaml`, seed 42) | `result/backbone.pth` (`2bce107f0f58bb8a...`, frozen, `backbone_unchanged=True`) | `outputs/fine_tune_repro/fine_tune_density.pth` (`584e86d5666f5177...`) | Val MAE `8.76` (`8.7552`) / RMSE `12.12` (`12.1185`) — matches Quý's `8.755 / 12.119` to 3 decimal places |
-| **C** | Enhanced Decoder — Multi-scale (`enhanced_r0_m1`) | `result/backbone.pth` (`2bce107f0f58bb8a...`, frozen) | `result/enhance/multiscale/enhanced_r0_m1.pth` (`8295ae6fd39f443f...`) | Val MAE `9.42` / RMSE `12.41` (Ep 19) |
-| **D1** | Ablation — Residual Only (`enhanced_r1_m0`) | `result/backbone.pth` (`2bce107f0f58bb8a...`, frozen) | `result/enhance/residual/enhanced_r1_m0.pth` (`9c8335bcfc80bee9...`) | Val MAE `13.13` / RMSE `18.37` (Ep 3) |
-| **D2** | Ablation — Residual + Multi-scale (`enhanced_r1_m1`) | `result/backbone.pth` (`2bce107f0f58bb8a...`, frozen) | `result/enhance/both/enhanced_r1_m1.pth` (`1d8278b3c99ba95f...`) | Val MAE `13.46` / RMSE `16.45` (Ep 9) |
+| **B** | Fine-tuned Original Decoder (Epoch 2, reproduced from `finetune_decoder.yaml`, seed 42) | `result/backbone.pth` (`2bce107f0f58bb8a...`, frozen, `backbone_unchanged=True`) | `outputs/fine_tune_repro/fine_tune_density.pth` (`584e86d5666f5177...`) | Val MAE `8.76` / RMSE `12.12` |
+| **C** | Enhanced Decoder — Multi-scale (`enhanced_r0_m1`, LR `1e-5`) | `result/backbone.pth` (`2bce107f0f58bb8a...`, frozen) | `result/enhance/multiscale/enhanced_r0_m1.pth` (`8295ae6fd39f443f...`) | Val MAE `9.42` / RMSE `12.41` (Ep 19) |
+| **D1** | Ablation — Residual Only (`enhanced_r1_m0`, re-trained LR `1e-4` cosine, seed 42) | `result/backbone.pth` (`2bce107f0f58bb8a...`, frozen) | `result/enhance/residual/enhanced_r1_m0.pth` (`9c8335bcfc80bee9...`) | Val MAE `9.05` / RMSE `11.82` (Ep 9) |
+| **D2** | Ablation — Residual + Multi-scale (`enhanced_r1_m1`, LR `1e-5`) | `result/backbone.pth` (`2bce107f0f58bb8a...`, frozen) | `result/enhance/both/enhanced_r1_m1.pth` (`1d8278b3c99ba95f...`) | Val MAE `13.46` / RMSE `16.45` (Ep 9) |
 
 ---
 
 ## 3. Timing, Parameter & FLOPs Measurement Protocol
 
 ### 3.1 Three Latency / FPS Definitions
-Because original DFCCNet `utils.extract_features()` reloads 10 `.npy` exemplar convolution kernels from disk on every image, wall-clock `test.py` timings mix disk I/O and JPEG decoding with GPU compute. To ensure transparent and fair comparison:
-1. **GPU Warm-up:** 5 full forward passes with `torch.cuda.synchronize()` are executed before starting timers, and the first 5 images are excluded from mean/median/std/P95 latency (`118` timed test images).
-2. **Pure GPU Forward (Cached Kernels):** Input tensor is already on GPU and the 10 `.npy` kernels are cached in RAM; synchronized via `torch.cuda.synchronize()` before and after `extract_features + regressor`. Pass A vs. Pass B count predictions match to `0.0` difference.
-3. **Model + Disk Kernels:** Image tensor on GPU, `utils.extract_features` reads `.npy` kernels from disk (`7.09 / 7.04 / 7.00 / 3.95 / 3.95 FPS`).
-4. **End-to-End (from JPEG):** Includes `PIL.Image.open` + RGB decode + `Transform` resize/normalize + CPU→GPU transfer + feature extraction + decoder forward (`6.27 / 6.19 / 6.18 / 3.60 / 3.60 FPS`).
+1. **GPU Warm-up:** 5 full forward passes with `torch.cuda.synchronize()` are executed before starting timers, and the first 5 images are excluded (`118` timed test images).
+2. **Pure GPU Forward (Cached Kernels):** Input tensor is already on GPU and the 10 `.npy` kernels are cached in RAM; synchronized via `torch.cuda.synchronize()` before and after `extract_features + regressor`.
+3. **Model + Disk Kernels:** Image tensor on GPU, `utils.extract_features` reads `.npy` kernels from disk (`6.23 / 6.20 / 6.17 / 3.71 / 3.67 FPS`).
+4. **End-to-End (from JPEG):** Includes `PIL.Image.open` + RGB decode + `Transform` resize/normalize + CPU→GPU transfer + feature extraction + decoder forward (`5.74 / 5.73 / 5.68 / 3.47 / 3.42 FPS`).
 
 ### 3.2 Active vs. Total Module Parameters (Architectural Audit)
-Static `sum(p.numel() for p in model.parameters())` over-counts unused parameters in two places in the codebase:
-1. **`Resnet50FPN` (`model.py`):** Stores `self.resnet = resnet50(pretrained=True)` (`25,557,032` params including unused `layer4` and `fc`), whereas `forward()` only executes `conv1..conv4` (`layer1..layer3`) = **`8,543,296` active backbone parameters** (`107.30 GFLOPs`).
-2. **`DensityRegressorEnhance` (`model.py`):** Instantiates `self.skip2`, `self.skip3`, `self.skip4` (`35,552` params) in `__init__` unconditionally, even when `use_skip: false`. Our `evaluate_suite.py` traces forward hooks to report **both Active Forward Parameters and Total Module Parameters**:
-   * **Original `DensityRegressor` (`A`, `B`):** `799,469` active (`799,469` total), `503.22 GFLOPs` across the 20 exemplar correlation maps (`Pure GPU: 135.2–136.3 ms/img`, `7.34–7.40 FPS`).
-   * **Enhanced Multi-scale (`C`, `use_multiscale=True, use_skip=False`):** `796,481` active (`832,033` total), `493.22 GFLOPs` (`Pure GPU: 140.4 ms/img`, `7.12 FPS`).
-   * **Enhanced Residual (`D1`, `use_residual=True`):** `1,878,869` active (`1,914,421` total), `1,026.65 GFLOPs` (`Pure GPU: 246.9 ms/img`, `4.05 FPS`).
-   * **Enhanced Residual + Multi-scale (`D2`):** `1,875,881` active (`1,911,433` total), `1,026.25 GFLOPs` (`Pure GPU: 247.9 ms/img`, `4.03 FPS`).
+Static `sum(p.numel() for p in model.parameters())` over-counts unused parameters in `Resnet50FPN` (`25.56M` total vs. `8.54M` active) and in `DensityRegressorEnhance` (`self.skip2/3/4` add `35,552` unused parameters when `use_skip=False`). Our `evaluate_suite.py` traces forward hooks to report **both Active Forward Parameters and Total Module Parameters**:
+* **Original `DensityRegressor` (`A`, `B`):** `799,469` active (`799,469` total), `503.22 GFLOPs` (`Pure GPU: 147.8 ms/img`, `6.77 FPS`).
+* **Enhanced Multi-scale (`C`):** `796,481` active (`832,033` total), `493.22 GFLOPs` (`Pure GPU: 150.6 ms/img`, `6.64 FPS`).
+* **Enhanced Residual (`D1`):** `1,878,869` active (`1,914,421` total), `1,026.65 GFLOPs` (`Pure GPU: 258.2 ms/img`, `3.87 FPS`).
+* **Enhanced Residual + Multi-scale (`D2`):** `1,875,881` active (`1,911,433` total), `1,026.25 GFLOPs` (`Pure GPU: 259.2 ms/img`, `3.86 FPS`).
 
 ---
 
 ## 4. Key Quantitative Findings & Error Analysis (Complete A–B–C–D1–D2)
 
 1. **Exact Reproduction of Published DFCCNet Baseline (`A`):**
-   * Validation (`n=61`): `MAE = 9.05`, `RMSE = 12.32` (paper reports `9.03 / 12.09`).
-   * Test (`n=123`): **`MAE = 12.06`, `RMSE = 18.17`** (paper reports `12.07 / 18.20` — reproduced within `0.01 MAE` and `0.03 RMSE`).
-2. **Decoder-Only Fine-Tuning Control (`B`) Validates the Global-Shrinkage Hypothesis on Unseen Test Data:**
-   * On `val` (`n=61`), where Baseline `A` overcounted on average (`bias = +2.46`), fine-tuning the original decoder on adaptive Gaussian GT maps reduced predicted counts uniformly by `~2.8%`, lowering Val MAE from `9.05` to `8.76`.
-   * However, on the held-out `test` split (`n=123`), where Baseline `A` already had a negative bias (`-2.47`) due to denser flocks, that uniform downward shift deepened undercounting (`test bias: -2.47 → -6.57`), yielding **`Test MAE = 12.37`** (`ΔMAE = +0.31`, 95% CI `[-0.48, +1.10]`, $p = 0.455$ — statistically tied on MAE) and **`Test RMSE = 19.59`** (`ΔRMSE = +1.42`, 95% CI `[+0.42, +2.26]` — worse on high-count outliers such as Level 3 `>200` chickens: MAE `21.91 → 24.54`). This confirms that continuing MSE training of the unchanged decoder under a frozen backbone merely shifts global count calibration rather than improving spatial discrimination.
-3. **Multi-scale Decoder (`C`) Matches Baseline Overall, Beats Fine-Tuning `B` on Test RMSE, and Wins on Dense Flocks:**
-   * Despite being trained **completely from random initialization** on 416 images with a frozen backbone, **Multi-scale (`C`)** achieves **`Test MAE = 12.50, Test RMSE = 18.92`** (`ΔMAE = +0.44` vs. `A`, 95% CI `[-0.39, +1.25]`, $p = 0.304$; `ΔRMSE = +0.75`, 95% CI `[-0.34, +1.67]` — no statistically significant degradation on either metric, and **`0.67` lower Test RMSE than Fine-tuned `B`**!), while using **fewer active parameters (`796.5K` vs. `799.5K`)** and **fewer FLOPs (`493.2` vs. `503.2 GFLOPs`)** at virtually identical throughput (`7.12` vs. `7.40 FPS`).
-   * Crucially, on **dense flocks**, Multi-scale (`C`) **outperforms BOTH Pretrained Baseline (`A`) and Fine-tuned (`B`)**:
-     * **EDA High-Count Group (`>120` chickens, $n=66$):** **`C` achieves MAE `18.05`** vs. `A` `18.31` and `B` `18.98`.
-     * **Paper Density Level 2 (`100–200` chickens, $n=39$):** **`C` achieves MAE `8.97` / RMSE `12.24`** vs. `A` `10.56 / 14.78` (**−15.1% MAE**) and `B` `9.18 / 13.28`.
-     * **Medium Spatial Crowding ($n=41$):** **`C` achieves MAE `9.12` / RMSE `12.07`** vs. `A` `10.05 / 14.12` and `B` `9.20 / 12.87`.
-     * **Extreme Density Level 3 (`>200` chickens, $n=40$):** `C` (`23.45` MAE / `30.02` RMSE) also outperforms Fine-tuned `B` (`24.54` MAE / `31.21` RMSE).
-4. **Ablation Study (`A` vs. `C` vs. `D1` vs. `D2`):**
-   * Adding 4 unnormalized `ResidualBlock` modules (`D1`, `D2`) increases active decoder parameters by **2.35×** (`1.88M`) and doubles decoder compute (`1,026.7 GFLOPs`, cutting Pure GPU FPS from `7.40` down to `4.03–4.05 FPS`), while causing severe epoch-to-epoch validation oscillation under `batch_size = 1` training (`Test MAE = 17.56` for `D1`, `16.45` for `D2`).
-   * Nevertheless, **adding Multi-scale consistently improves accuracy across both regimes**: `D2` (`Residual + Multi-scale`) beats `D1` (`Residual Only`) by **`−1.11 MAE` and `−3.52 RMSE`**.
-5. **Duplicate & Data-Quality Robustness:**
-   * Removing the 2 cross-split duplicate test images (`540.jpg`, `541.jpg`, leaving $n=121$) or removing all duplicates plus flagged `582.jpg` ($n=118$) shifts MAE by at most `0.09–0.21` across all five models and preserves every ranking unchanged.
-
----
-
-## 5. Reproduction Commands
-
-From the repository root (`D:\DL_HCMUT\DFCCNet-DL-assignment` with `.venv` active):
-
-```powershell
-# 1. (Optional) Regenerate adaptive Gaussian GT maps & reproduce Experiment B fine-tuned checkpoint:
-python generate_density.py --config configs/finetune_decoder.yaml
-python train_finetune.py   --config configs/finetune_decoder.yaml
-
-# 2. Run the complete unified evaluation suite (A, B, C, D1, D2) and regenerate all CSVs, tables, and figures:
-python evaluate_suite.py   --config configs/evaluation/suite_test.yaml
-```
+   * Validation (`n=61`): `MAE = 9.05`, `RMSE = 12.32` (paper: `9.03 / 12.09`).
+   * Test (`n=123`): **`MAE = 12.06`, `RMSE = 18.17`** (paper: `12.07 / 18.20` — within `0.01 MAE`).
+2. **Decoder-Only Fine-Tuning Control (`B`):**
+   * Reduces Val MAE (`9.05 → 8.76`) via uniform `~2.8%` downward count scaling, but amplifies undercounting on the denser test split (`test bias: -2.47 → -6.57`), yielding **`Test MAE = 12.37, Test RMSE = 19.59`**.
+3. **Re-trained Residual Decoder (`D1`, `LR = 1e-4` cosine) vs. Multi-scale (`C`, `LR = 1e-5`):**
+   * Increasing learning rate from `1e-5` to `1e-4` with cosine decay dramatically rescued the Residual-only decoder (`D1`): Val MAE dropped from `13.13` (old run) to **`9.05` (`Val RMSE = 11.82` — beating Baseline `A`'s `12.32`!)**, and Test MAE improved from `17.56` down to **`12.74` / Test RMSE `18.39`** (`ΔMAE = +0.68` vs. `A`, 95% CI `[-0.36, +1.68]`, $p = 0.190$ — statistically tied with Baseline `A`, and **lower Test RMSE than both `B` (`19.59`) and `C` (`18.92`)**!).
+   * On **dense scenes (`>120` chickens, $n=66$)**, the re-trained **`D1` achieves the best MAE (`17.28`) and RMSE (`23.56`) of all five models** (`A`: `18.31`, `B`: `18.98`, `C`: `18.05`). On **Paper Level 2 (`100–200`, $n=39$)**, **`D1` (`8.91`) and `C` (`8.97`)** both outperform `A` (`10.56`) and `B` (`9.18`).
+   * **Efficiency trade-off:** `C` (`Multi-scale`) remains far lighter (`796.5K` active params, `493.2 GFLOPs`, **`6.64 FPS`**) than `D1` (`1.88M` active params, `1,026.7 GFLOPs`, **`3.87 FPS`**), whereas `D2` (`16.45` MAE, still on `LR = 1e-5`) reflects under-training due to the older `1e-5` learning rate.
+4. **Duplicate & Data-Quality Robustness:**
+   * Removing cross-split duplicates (`540.jpg`, `541.jpg`, $n=121$) or all duplicates + flagged `582.jpg` ($n=118$) shifts MAE by `< 0.25` across all models and preserves every ranking.

@@ -11,9 +11,9 @@
   "in_ablation": false,
   "architecture": "baseline",
   "enhancement_flags": {
-    "use_residual": false,
+    "use_residual": true,
     "use_multiscale": false,
-    "use_skip": false
+    "use_skip": true
   },
   "split": "test",
   "val_verification": {
@@ -286,34 +286,34 @@
     "pure_model_cached_kernels": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.13631823305011,
-      "ms_per_image_mean": 136.31823305011002,
-      "ms_per_image_median": 136.0621500061825,
-      "ms_per_image_std": 2.0489871290806465,
-      "ms_per_image_p95": 140.44521999603603,
-      "fps": 7.335775835888397
+      "sec_per_image_mean": 0.14781702033878438,
+      "ms_per_image_mean": 147.81702033878437,
+      "ms_per_image_median": 147.3629499996605,
+      "ms_per_image_std": 5.428989887867301,
+      "ms_per_image_p95": 156.98493499912726,
+      "fps": 6.765120807523266
     },
     "model_with_disk_kernels": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.142067543219112,
-      "ms_per_image_mean": 142.067543219112,
-      "ms_per_image_median": 141.38844999251887,
-      "ms_per_image_std": 2.650331666518597,
-      "ms_per_image_p95": 148.68382500717416,
-      "fps": 7.038905420203483
+      "sec_per_image_mean": 0.16123021694927617,
+      "ms_per_image_mean": 161.23021694927615,
+      "ms_per_image_median": 161.85944999961066,
+      "ms_per_image_std": 7.10088458851151,
+      "ms_per_image_p95": 170.15894500073045,
+      "fps": 6.20231132179525
     },
     "end_to_end_from_jpeg": {
       "n_timed": 118,
       "n_warmup_excluded": 5,
-      "sec_per_image_mean": 0.1614496372871977,
-      "ms_per_image_mean": 161.4496372871977,
-      "ms_per_image_median": 160.15000001061708,
-      "ms_per_image_std": 4.272246506591613,
-      "ms_per_image_p95": 170.56911999825388,
-      "fps": 6.1938819857559135
+      "sec_per_image_mean": 0.1743713398305556,
+      "ms_per_image_mean": 174.3713398305556,
+      "ms_per_image_median": 174.9286000012944,
+      "ms_per_image_std": 6.917159479189615,
+      "ms_per_image_p95": 184.08095000268077,
+      "fps": 5.734887401632312
     },
-    "peak_vram_mb": 1698.501953125,
+    "peak_vram_mb": 1598.1669921875,
     "pass_a_vs_b_max_count_diff": 0.0
   },
   "complexity": {
