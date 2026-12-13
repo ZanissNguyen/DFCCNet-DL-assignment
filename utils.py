@@ -67,6 +67,11 @@ def extract_features(feature_model, image, feat_map_keys=['map3', 'map4']):
     # 10 kernel sinh bởi generate_conv.py (đổi chỗ lấy qua config: common.conv_dir)
     def _kernel(name):
         return torch.tensor(np.load(os.path.join(CONV_DIR, name + '.npy'))).cuda()
+        # for cpu run
+        # return torch.tensor(
+        #     np.load(os.path.join(CONV_DIR, (name + '.npy'))),
+        #     dtype=torch.float32
+        # ).to(image.device)
 
     map3_conv = _kernel('map3_conv')
     map4_conv = _kernel('map4_conv')
@@ -163,7 +168,7 @@ def extract_features(feature_model, image, feat_map_keys=['map3', 'map4']):
             Correlation_map = 1.0 * Combined.unsqueeze(0)
         else:
             Correlation_map = torch.cat((Correlation_map, Combined.unsqueeze(0)), dim=0)
-    return Correlation_map  # [1,100,2,120,160]
+    return Correlation_map  # # [N, 20, 10, 120, 160]
 
 
 class resizeImage0(object):

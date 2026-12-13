@@ -1,0 +1,29 @@
+data_path: /kaggle/input/datasets/zaniss/dense-chicken-from-dfccnet/
+images_dir: images
+anno_file: chicken_annocation.json
+split_file: Train_Test_Val_chicken.json
+density_dir: annocation/
+conv_dir: conv/
+gpu: 1
+model:
+  architecture: enhanced
+  input_channels: 10
+  pool: mean
+  enhancement:
+    use_residual: true
+    use_multiscale: true
+    use_skip: false
+regressor_name: enhanced_r1_m1
+output_dir: /kaggle/working/repo/output/enhanced_r1_m1
+eval_split: val
+epochs: 50
+learning_rate: 1.0e-05
+extra_loss_weight: 1.0e-09
+freeze_backbone: true
+save_backbone: false
+init_backbone_ckpt: /kaggle/input/models/zaniss/dfccnet/pytorch/baseline-from-article/1/backbone.pth
+init_regressor_ckpt: null
+step_size: 20
+step_gamma: 0.9
+patience: 5
+min_delta: 0.01

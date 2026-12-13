@@ -1,35 +1,54 @@
 # ===========================================================================
-# MỤC TIÊU CỦA NHÓM: đổi decoder -> chỉ fine-tune DensityRegressor
-# (generate_density.pth), ĐÓNG BĂNG backbone ResNet50-FPN.
+# MAIN fine-tune: ONLY the original DensityRegressor is trained, backbone frozen.
+# GT density follows the paper (3.1.2): one Gaussian per image whose size is beta x the image's mean
+# nearest-neighbour distance (beta=0.1 picked by fit to the pretrained decoder on TRAIN images, probe_gt_density.py).
 #
-#   python train.py --config configs/finetune_decoder.yaml
-#   python test.py  --config configs/finetune_decoder.yaml
+#   python generate_density.py --config configs/finetune_decoder.yaml    # once: GT maps for train+val -> chicken/annocation_imgnn
+#   python train.py            --config configs/finetune_decoder.yaml
+#   python test.py             --config configs/finetune_decoder.yaml    # reload check on val (NOT test)
 #
-# File này chỉ ghi phần KHÁC với configs/default.yaml; mọi khóa còn lại
-# (data_path, eval_split, step_size, ...) vẫn lấy từ default.yaml.
+# Only differences from configs/default.yaml are listed. Selection is by VALIDATION MAE (train.py refuses eval_split=test).
+# Control/ablation with a fixed-sigma GT recipe: configs/finetune_decoder_sigma4.yaml.  Reasons: outputs/fine_tune/decisions.md
 # ===========================================================================
+generate_density:
+  recipe: img_nn
+  beta: 0.1
+  out_dir: annocation_imgnn
+  splits: [train, val]
 
 train:
-  output_dir: ./output/finetune_decoder   # riêng cho experiment này
+  density_dir: annocation_imgnn
+  output_dir: ./outputs/fine_tune
+  best_ckpt_name: fine_tune_density.pth      # decoder state_dict only (no backbone)
 
-  # --- 1) + 2) load 2 checkpoint Dense-Chicken pretrained TRƯỚC khi fine-tune ---
-  init_backbone_ckpt: ./result/backbone.pth           # Resnet50FPN (torch.save cả object)
-  init_regressor_ckpt: ./result/generate_density.pth  # state_dict DensityRegressor
+  # 1) + 2) load BOTH pretrained Dense-Chicken checkpoints, then 3) freeze
+  init_backbone_ckpt: ./result/backbone.pth
+  init_regressor_ckpt: ./result/generate_density.pth
+  freeze_backbone: true                      # requires_grad=False + eval() every epoch; hash-checked each epoch
+  save_backbone: false
 
-  # --- 3) SAU khi load mới freeze ---
-  freeze_backbone: true     # backbone.requires_grad=False + luôn ở eval() (BN đóng băng)
-                            # -> không có optimizer/scheduler nào cho backbone
-  save_backbone: false      # backbone giữ nguyên weight pretrained, không cần lưu lại
-                            # (đặt true nếu muốn copy checkpoint làm starting point)
+  # selection / reproducibility
+  eval_split: val
+  seed: 42
+  deterministic: true
+  eval_before_train: true                    # epoch 0 = pretrained decoder; it is also a best-model candidate
+  eval_train_at_epoch0: false
+  val_loss: true
 
-  epochs: 30                # chỉ decoder cần ít epoch hơn train toàn bộ
-  learning_rate: 1.0e-5     # nếu muốn nhanh hơn, thử 1.0e-4 - chỉ regressor nhận LR này
-  # eval_split: val         # không đổi -> vẫn lấy từ default.yaml
+  # LR 1e-8 (original training used 1e-5): see outputs/lr_probe and decisions.md D14
+  epochs: 20
+  learning_rate: 1.0e-8
+  scheduler: cosine
+  cosine_eta_min: 0.0
+  extra_loss_weight: 1.0e-9                  # unchanged from the original (effectively zero)
+  early_stop_patience: 3
+  early_stop_min_delta: 0.0
+  save_last: true
+  empty_cache_each_step: false               # speed only (peak GPU memory ~3.7 GB)
 
-# Chạy test ngay bằng chính config này (evaluator đọc section `test`)
+# reload check: the fine-tuned decoder must load through the unmodified test.py
 test:
   output_dir: ./showimg/finetune_decoder
   eval_split: val
-  # backbone vẫn là pretrained gốc, chỉ regressor mới là bản fine-tune
-  backbone_ckpt: ./result/backbone.pth
-  regressor_ckpt: ./output/finetune_decoder/generate_density.pth
+  backbone_ckpt: ./result/backbone.pth       # frozen pretrained backbone
+  regressor_ckpt: ./outputs/fine_tune/fine_tune_density.pth

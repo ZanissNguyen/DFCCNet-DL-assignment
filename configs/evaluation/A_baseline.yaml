@@ -1,0 +1,33 @@
+# Experiment A — Pretrained Baseline (Original Backbone + Original Decoder, no extra training)
+common:
+  model:
+    architecture: baseline
+    input_channels: 10
+    pool: mean
+
+test:
+  output_dir: ./outputs/evaluation/per_model/baseline
+  eval_split: test
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./result/generate_density.pth
+
+evaluation:
+  exp_id: A
+  slug: baseline
+  csv_name: baseline.csv
+  display_name: "Baseline (Pretrained Original)"
+  backbone_desc: "Dense-Chicken pretrained"
+  decoder_desc: "Original pretrained"
+  training_desc: "No extra training"
+  role: "Baseline"
+  in_comparison: true
+  in_ablation: true
+  split: test
+  verify_val: true
+  allow_test: true
+  warmup_images: 5
+  backbone_ckpt: ./result/backbone.pth
+  regressor_ckpt: ./result/generate_density.pth
+  expected_backbone_sha256: "2bce107f0f58bb8ac80cf5d60aaf76f8b192211800ee4eb63c2cf13504c47d83"
+  expected_regressor_sha256: "304bd5b4c69fcf87b4ac70e24fb1982d614a78aef73f9c73b37976c3f03a1b35"
+  output_root: ./outputs/evaluation

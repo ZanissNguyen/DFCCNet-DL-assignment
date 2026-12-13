@@ -7,3 +7,7 @@ result/
 docs/
 *.zip
 *.pyc
+data/*
+data
+showimg/
+outputs/

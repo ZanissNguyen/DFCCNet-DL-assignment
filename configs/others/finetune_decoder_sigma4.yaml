@@ -1,0 +1,49 @@
+# ===========================================================================
+# ABLATION (run first): same fine-tune as configs/finetune_decoder.yaml but with a FIXED-sigma GT density (sigma=4 px @1280x720).
+#
+#   python generate_density.py --config configs/finetune_decoder_sigma4.yaml   # once: chicken/annocation (train+val)
+#   python train.py            --config configs/finetune_decoder_sigma4.yaml
+#
+# Only differences from configs/default.yaml are listed (the rest - data paths, conv kernels, gpu - is inherited).
+# Selection is by VALIDATION MAE; the test split is never used (train.py refuses eval_split=test).
+# Main (paper-style GT) config: configs/finetune_decoder.yaml.
+# See outputs/fine_tune/decisions.md for the reasoning behind every value.
+# ===========================================================================
+train:
+  output_dir: ./outputs/fine_tune/runs/sigma4_fixed   # (the run was launched with ./outputs/fine_tune; files were moved afterwards)
+  best_ckpt_name: fine_tune_density.pth      # decoder state_dict only (no backbone)
+
+  # 1) + 2) load BOTH pretrained Dense-Chicken checkpoints, then 3) freeze
+  init_backbone_ckpt: ./result/backbone.pth
+  init_regressor_ckpt: ./result/generate_density.pth
+  freeze_backbone: true                      # requires_grad=False + eval() every epoch; hash-checked each epoch
+  save_backbone: false
+
+  # selection / reproducibility
+  eval_split: val
+  seed: 42
+  deterministic: true
+  eval_before_train: true                    # epoch 0 = pretrained decoder; it is also a best-model candidate
+  eval_train_at_epoch0: true                 # train MAE/MSE of the pretrained decoder (generalisation-gap baseline)
+  val_loss: true                             # val MSE needs GT maps for val (generate_density.py makes them)
+
+  # optimisation. LR chosen on VAL with a short probe (outputs/lr_probe: 3 passes x 60 train images, batch 1, Adam):
+  #   1e-8 -> val MAE 8.90/8.81/8.82 | 1e-7 -> 9.94/12.19/13.91 | 1e-6 -> 10.03/12.71/10.01 | 1e-5 -> 10.44/35.04/8.95
+  #   (epoch-0 pretrained = 9.04). Only 1e-8 never got worse; >=1e-7 is unstable or degrades the COUNT while val MSE falls.
+  # The original training used 1e-5; 1e-8 is 1000x lower because the decoder is already trained on Dense-Chicken.
+  epochs: 20
+  learning_rate: 1.0e-8
+  scheduler: cosine
+  cosine_eta_min: 0.0
+  extra_loss_weight: 1.0e-9                  # unchanged from the original (effectively zero)
+  early_stop_patience: 6
+  early_stop_min_delta: 0.0
+  save_last: true
+  empty_cache_each_step: false               # speed only (peak GPU memory ~3.7 GB fits the 6 GB card)
+
+# reload check: the fine-tuned decoder must load through the unmodified test.py
+test:
+  output_dir: ./showimg/finetune_decoder
+  eval_split: val
+  backbone_ckpt: ./result/backbone.pth       # backbone is the frozen pretrained one
+  regressor_ckpt: ./outputs/fine_tune/runs/sigma4_fixed/fine_tune_density.pth
