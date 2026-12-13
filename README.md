@@ -69,7 +69,7 @@ Each script takes exactly **one argument: `--config`**.
 ```
 python generate_conv.py --config configs/default.yaml
 ```  
-&emsp;3. Run train.py:
+&emsp;3. Run train.py (change config name for specific model): 
 ```
 python train.py --config configs/default.yaml
 ```
@@ -78,11 +78,6 @@ python train.py --config configs/default.yaml
 ```
 python train.py --config configs/finetune_decoder.yaml
 ```  
-## Decoder fine-tune study (control branch `fine-tune`)
-Frozen backbone, original decoder fine-tuned on the train split; baseline = pretrained checkpoint. Everything (config, logs, per-image errors,
-plots, decisions, conclusions) is under [`outputs/fine_tune/`](outputs/fine_tune/): start with `experiment_notes.md` and `decisions.md`.
-Tools: `evaluation.py` (metrics + per-image CSV + timing; `artifacts:` limits what is written), `analyze_errors.py`, `compare_models.py`, `plot_curves.py`,
-`generate_density.py` (GT maps), `probe_gt_density.py`, `check_configs.py` (config lint); configs `baseline_eval.yaml`, `finetune_decoder.yaml`, `finetuned_eval.yaml`.
 
 ## Contributing
 
@@ -143,6 +138,12 @@ rm -rf .venv && python3.8 -m venv .venv      # recreate it from scratch
 
 * [`MANUAL.md`](MANUAL.md) - every module, its command-line arguments and runnable examples.
 * [`notebooks/kaggle.ipynb`](notebooks/kaggle.ipynb) - run the pipeline on a Kaggle GPU notebook.
+
+## More diagnose files
+Frozen backbone, original decoder fine-tuned on the train split; baseline = pretrained checkpoint. Everything (config, logs, per-image errors,
+plots, decisions, conclusions) is under [`outputs/fine_tune/`](outputs/fine_tune/): start with `experiment_notes.md` and `decisions.md`.
+Tools: `evaluation.py` (metrics + per-image CSV + timing; `artifacts:` limits what is written), `analyze_errors.py`, `compare_models.py`, `plot_curves.py`,
+`generate_density.py` (GT maps), `probe_gt_density.py`, `check_configs.py` (config lint); configs `baseline_eval.yaml`, `finetune_decoder.yaml`, `finetuned_eval.yaml`.
 
 ## Citing
 &emsp;Please cite this article if our code and data were helpful to you! https://doi.org/10.3390/ani13233729
