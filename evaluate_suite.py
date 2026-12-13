@@ -609,7 +609,11 @@ def evaluate_single_experiment(cfg_path: str, shared_backbone_cache: dict, metad
         "in_comparison": bool(cfg.in_comparison),
         "in_ablation": bool(cfg.in_ablation),
         "architecture": cfg.model["architecture"],
-        "enhancement_flags": cfg.model.get("enhancement", {"use_residual": False, "use_multiscale": False, "use_skip": False}),
+        "enhancement_flags": (
+            {"use_residual": False, "use_multiscale": False, "use_skip": False}
+            if cfg.model["architecture"] == "baseline"
+            else cfg.model.get("enhancement", {"use_residual": False, "use_multiscale": False, "use_skip": False})
+        ),
         "split": split,
         "val_verification": val_summary,
         "test_overall": overall,
@@ -1010,7 +1014,7 @@ def write_summary_tables_and_files(all_results, metadata_cache, env_info, out_ro
         "| Exp | Variant | Multi-scale (3×3/5×5/7×7) | Residual Blocks (×4) | Skip (1×1) | Init | Best Val MAE (Epoch) | Test MAE | Test RMSE | Pure GPU FPS | Active Decoder Params (Total Module) | Decoder GFLOPs | ΔMAE vs. A (95% CI) |",
         "| :--- | :--- | :---: | :---: | :---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
     ]
-    best_epochs = {"A": "Pretrained", "C": "Ep 19", "D1": "Ep 3", "D2": "Ep 9"}
+    best_epochs = {"A": "Pretrained", "C": "Ep 19", "D1": "Ep 9", "D2": "Ep 9"}
     init_types = {"A": "Joint Pretrained", "C": "Random (Scratch)", "D1": "Random (Scratch)", "D2": "Random (Scratch)"}
     for r in [x for x in all_results if x.get("in_ablation") and x["status"] == "completed"]:
         flags = r["enhancement_flags"]

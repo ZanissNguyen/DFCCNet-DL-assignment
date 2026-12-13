@@ -22,7 +22,7 @@ evaluation:
   display_name: "Enhanced Decoder (Residual Only)"
   backbone_desc: "Dense-Chicken pretrained (frozen)"
   decoder_desc: "Enhanced (4x ResidualBlock)"
-  training_desc: "Decoder trained from scratch (best Val MAE 13.14 @ ep 3)"
+  training_desc: "Decoder trained from scratch (LR 1e-4 cosine, best Val MAE 9.05 @ ep 9)"
   role: "Ablation: +Residual"
   in_comparison: false
   in_ablation: true
